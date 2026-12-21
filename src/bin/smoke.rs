@@ -31,7 +31,7 @@ async fn run(http: &reqwest::Client, app: &str, topic: &str) -> anyhow::Result<V
         .await?
         .error_for_status()?;
     let mut body = resp.bytes_stream();
-    let (mut buf, mut result) = (Vec::new(), Value::Null);
+    let (mut buf, mut result, mut results) = (Vec::new(), Value::Null, 0);
     while let Some(chunk) = body.next().await {
         buf.extend_from_slice(&chunk?);
         while let Some(i) = buf.iter().position(|&b| b == b'\n') {
@@ -39,7 +39,12 @@ async fn run(http: &reqwest::Client, app: &str, topic: &str) -> anyhow::Result<V
             if let Ok(v) = serde_json::from_slice::<Value>(&line)
                 && v["type"] == "result"
             {
-                result = v;
+                // The frontend acts on the first result line: keep the first,
+                // and count them, since more than one is a bug.
+                results += 1;
+                if results == 1 {
+                    result = v;
+                }
             }
         }
     }
@@ -66,6 +71,7 @@ async fn run(http: &reqwest::Client, app: &str, topic: &str) -> anyhow::Result<V
         "judge": last.and_then(|v| v["status"].as_str()).unwrap_or("not-json"),
         "builder_context": run["builder_context"],
         "builder_prompt_tokens": run["builder_prompt_tokens"].as_f64().map(|n| n as u64),
+        "result_lines": results,
         "course_chars": stats.chars,
         "h1": stats.h1,
         "h2": stats.h2,
@@ -78,7 +84,8 @@ fn ok(row: &Value) -> bool {
     let searched = row["wiki_calls"]
         .as_array()
         .is_some_and(|a| !a.is_empty() && a.iter().all(|n| n.as_u64() > Some(0)));
-    row["course_chars"].as_u64() > Some(0)
+    row["result_lines"] == 1
+        && row["course_chars"].as_u64() > Some(0)
         && row["h1"] == true
         && row["h2"].as_u64() > Some(0)
         && searched

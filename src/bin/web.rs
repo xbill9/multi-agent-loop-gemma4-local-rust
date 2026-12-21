@@ -38,7 +38,19 @@ fn to_line(ev: StreamResponse) -> Option<Result<String, Infallible>> {
             let text = message_reply(&u.status.message?.parts).text;
             (!text.is_empty()).then(|| line(json!({"type": "progress", "text": text})))
         }
-        StreamResponse::Task(t) if t.status.state == TaskState::Working => None,
+        // Only a finished task is a result: the stream opens with the task
+        // in `submitted`, and the frontend acts on the first result line.
+        StreamResponse::Task(t)
+            if !matches!(
+                t.status.state,
+                TaskState::Completed
+                    | TaskState::Failed
+                    | TaskState::Canceled
+                    | TaskState::Rejected
+            ) =>
+        {
+            None
+        }
         StreamResponse::Task(t) => Some(match task_reply(&t) {
             Ok(r) => result_line(r.text, r.data),
             Err(e) => result_line(format!("Error: {e}"), None),

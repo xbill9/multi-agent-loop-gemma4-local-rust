@@ -8,11 +8,20 @@ Measured on host `pika`: Core i5-1340P, Iris Xe, 8 GiB, llama.cpp `7182ef7` Vulk
 
 #### Findings
 
-**A course comes back end to end over four A2A hops.** One request, "the history of the Erie Canal", produced a 7,564-character course with an H1 title and 7 H2 sections in 524.1 seconds. The researcher searched Wikipedia in every round (1, 3 and 3 searches), and the judge returned a valid JSON verdict each round.
+**All six test topics produce a course end to end** (`make smoke`): every course has an H1 title and 3 to 6 H2 sections, the researcher searched Wikipedia in every round, and every judge reply was a valid JSON verdict. The same flow works in the browser: a topic typed at http://localhost:8000 shows the researcher, judge and writer steps, then the course page.
 
-**The judge failed all three rounds of that run**, asking each time for more engineering and labor detail, so the builder wrote from the third round's research. The six-topic smoke run that measures how often this happens is in progress; its rows will go in `results/`.
+| Topic | Rounds | Last verdict | Seconds | Builder prompt tokens | H2 sections |
+| :--- | ---: | :--- | ---: | ---: | ---: |
+| the history of the Erie Canal | 3 | fail | 415.5 | 3,056 | 5 |
+| how vaccines train the immune system | 1 | pass | 232.4 | 1,438 | 5 |
+| the basics of photosynthesis | 1 | pass | 283.1 | 1,890 | 6 |
+| the French Revolution | 1 | pass | 274.7 | 1,545 | 4 |
+| how TCP congestion control works | 1 | pass | 239.3 | 1,375 | 5 |
+| the life cycle of stars | 1 | pass | 233.3 | 1,173 | 3 |
 
-**On this iGPU, E2B generates 17 tokens per second** (llama-server's own timing, first request), so a three-round run spends most of its time in the model.
+**The judge passed 5 of 6 topics on the first round; the Erie Canal failed all three rounds**, in this run and in an earlier single run, each time asking for more engineering and labor detail, so the builder wrote from the third round's research. One-round runs took a median 239.3 seconds (232.4 to 283.1). Raw rows, courses included: `results/smoke-irisxe.jsonl`.
+
+**On this iGPU, E2B generates 17 tokens per second** (llama-server's own timing), so the run time is the model's.
 
 ---
 
