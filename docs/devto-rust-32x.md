@@ -1,5 +1,5 @@
 ---
-title: "An ADK Agent Loop in Rust: 32x Less Memory, Same Wait for Gemma 4"
+title: "Rust Saves You Memory. Speed Is Driven by the Underlying Model"
 published: false
 description: "A four-agent ADK app rewritten in Rust on the A2A SDK went from 1,953 MB of memory to 60.4 MB on the same laptop. Six courses took 831 seconds in Rust and 827 in Python, because Gemma 4 is 98% to 99% of the time. Where the memory was, and how to port one agent at a time."
 tags: rust, adk, gemma, a2a
