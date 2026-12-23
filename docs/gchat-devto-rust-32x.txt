@@ -5,3 +5,9 @@ So the rewrite buys memory and a fast first request, and the model and its GPU s
 You can also get most of the saving without rewriting everything. The agents talk A2A, so a Rust agent can replace a Python one while the ADK orchestrator stays as it is. This article covers where the memory was, what the Rust version looks like, and what happened when the two were mixed.
 
 Dev.to is here: https://dev.to/gde/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-1o19
+
+Medium is here: https://xbill999.medium.com/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-0c6e844b43f5
+
+Substack is here: https://xbill9.substack.com/p/rust-saves-you-memory-speed-is-driven
+
+My LinkedIn post is here: https://www.linkedin.com/feed/update/urn:li:activity:7541566426088857600/

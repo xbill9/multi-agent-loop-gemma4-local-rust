@@ -1,7 +1,8 @@
 devto-gde = https://dev.to/gde/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-1o19
 builder = SKIP
-medium = PENDING
-substack = PENDING
-linkedin = PENDING
+medium = https://xbill999.medium.com/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-0c6e844b43f5
+substack = https://xbill9.substack.com/p/rust-saves-you-memory-speed-is-driven
+linkedin = https://www.linkedin.com/feed/update/urn:li:activity:7541566426088857600/
 repo = https://github.com/xbill9/multi-agent-loop-gemma4-local-rust
 slack = SKIP
+linkedin-article = https://www.linkedin.com/pulse/rust-saves-you-memory-speed-driven-underlying-model-william-mclean-4kmcc/

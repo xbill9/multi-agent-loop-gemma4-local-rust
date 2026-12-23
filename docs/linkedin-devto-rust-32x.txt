@@ -10,6 +10,6 @@ What is in it:
 - 🟢 Rust and Python agents finished a course together in both directions.
 
 dev.to (Google Developer Experts): https://dev.to/gde/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-1o19
-Medium: PENDING
-Substack: PENDING
+Medium: https://xbill999.medium.com/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-0c6e844b43f5
+Substack: https://xbill9.substack.com/p/rust-saves-you-memory-speed-is-driven
 GitHub: https://github.com/xbill9/multi-agent-loop-gemma4-local-rust
