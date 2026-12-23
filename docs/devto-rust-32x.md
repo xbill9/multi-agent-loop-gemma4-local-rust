@@ -132,7 +132,7 @@ Every agent publishes an A2A card, and the caller needs only its address. That m
 | Orchestrator and web app | Researcher, judge, builder | Course | Memory |
 | :--- | :--- | ---: | ---: |
 | Python | Python | 142.0 s | 1,953 MB |
-| Rust | Python | 136.9 s | not measured |
+| Rust | Python | 130.4 s | 1,632 MB |
 | **Python** | **Rust** | 128.1 s | **404 MB** |
 | Rust | Rust | 141.4 s | 60.4 MB |
 
@@ -144,7 +144,7 @@ export JUDGE_AGENT_CARD_URL=http://localhost:8002/.well-known/agent-card.json
 export CONTENT_BUILDER_AGENT_CARD_URL=http://localhost:8003/.well-known/agent-card.json
 ```
 
-That removes 79% of the memory and keeps ADK's sessions and tooling around the loop.
+That removes 79% of the memory and keeps ADK's sessions and tooling around the loop. Porting only the orchestrator and web app, the second row, removes 16%, because the three LiteLLM agents stay.
 
 ---
 
@@ -213,7 +213,7 @@ The goal of this article was to rewrite the ADK research and judge loop in Rust 
 - ⚠️ Six courses on the laptop took 825.7 seconds in Rust and 826.5 in Python. Course time follows the model and the GPU.
 - ⚠️ A Rust agent working with ADK has to remember each `contextId`, and a client has to skip parts marked `adk_thought`.
 
-Scope: a laptop with a Core i7-1360P, Iris Xe and 15 GiB of memory, and a desktop with a Core i7-5820K and an RTX 3050 OEM. Both used llama.cpp `7182ef7`, the same Gemma 4 E2B exact Q4_0 file at its default sampling settings, google-adk 2.17.1, LiteLLM 1.114.1 and a2a-sdk 1.4.1, on 2026-12-22 and 2026-12-23. The desktop served the model through CUDA with flash attention, a larger context and a small drafter model, so the 7 times compares two whole setups; some supporting Python packages and the `rustc` release (1.100.1 and 1.99.1) also differ between the machines. Each edition ran six topics once on the laptop. The desktop table is one topic, the Erie Canal, and the 19.8-second average is two runs of the six topics. Time outside the model is the course's wall time minus the prompt and generation time that llama.cpp reports, so it includes the Wikipedia searches. Each row of the mixing table is one Erie Canal course. Memory is resident memory summed over the services, read after six courses on the laptop and two on the desktop, except in the mixing table, where the two rows with Rust agents were read after one course. It counts shared library pages once per process; with those pages split between the processes, one start of each on the desktop measured 1,775 MB for Python and 46 MB for Rust. The model server is left out because both editions share it. Startup is the median of five starts of the judge. On the desktop the judge passed 25 of 25 Python courses and 21 of 23 Rust ones, a gap within chance at these counts (Fisher's exact test, p = 0.22); the two Rust misses ran out of rounds and still produced a course. The scores check that a course has a title and sections, and leave its facts unchecked. The app runs on local machines only; there is no hosted deployment.
+Scope: a laptop with a Core i7-1360P, Iris Xe and 15 GiB of memory, and a desktop with a Core i7-5820K and an RTX 3050 OEM. Both used llama.cpp `7182ef7`, the same Gemma 4 E2B exact Q4_0 file at its default sampling settings, google-adk 2.17.1, LiteLLM 1.114.1 and a2a-sdk 1.4.1, on 2026-12-22 and 2026-12-23. The desktop served the model through CUDA with flash attention, a larger context and a small drafter model, so the 7 times compares two whole setups; some supporting Python packages and the `rustc` release (1.100.1 and 1.99.1) also differ between the machines. Each edition ran six topics once on the laptop. The desktop table is one topic, the Erie Canal, and the 19.8-second average is two runs of the six topics. Time outside the model is the course's wall time minus the prompt and generation time that llama.cpp reports, so it includes the Wikipedia searches. Each row of the mixing table is one Erie Canal course. Memory is resident memory summed over the services, read after six courses on the laptop and two on the desktop, except in the mixing table, where the three rows with Rust services were read after one course. It counts shared library pages once per process; with those pages split between the processes, one start of each on the desktop measured 1,775 MB for Python and 46 MB for Rust. The model server is left out because both editions share it. Startup is the median of five starts of the judge. On the desktop the judge passed 25 of 25 Python courses and 21 of 23 Rust ones, a gap within chance at these counts (Fisher's exact test, p = 0.22); the two Rust misses ran out of rounds and still produced a course. The scores check that a course has a title and sections, and leave its facts unchecked. The app runs on local machines only; there is no hosted deployment.
 
 The strategy for moving an ADK agent loop to Rust was validated with an incremental step by step approach.
 

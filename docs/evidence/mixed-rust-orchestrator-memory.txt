@@ -1,0 +1,12 @@
+# captured 2026-12-23T12:39:10-05:00 on yoga9i, repo 65622f8: Rust orchestrator and web, Python ADK researcher, judge and content builder, fresh start, one course
+# google-adk 2.17.1, litellm 1.114.1, a2a-sdk 1.4.1
+{"arm":"rust-orchestrator-python-agents","builder_context":"full","builder_prompt_tokens":null,"course_chars":4616,"h1":true,"h2":5,"judge":"pass","numbers":17,"result_lines":1,"rounds":1,"seconds":130.4,"topic":"the history of the Erie Canal","wiki_calls":[0]}
+0 of 1 topics: course with H1 and H2, researcher searched Wikipedia every round
+[2m2026-12-23T17:40:25.113187Z[0m [32m INFO[0m [2morchestrator[0m[2m:[0m round done [3mround[0m[2m=[0m1 [3mverdict[0
+0
+8000 web RSS_kB 11092 PSS_kB 8371
+8001 python3 RSS_kB 530656 PSS_kB 483854
+8002 python3 RSS_kB 520256 PSS_kB 473419
+8003 python3 RSS_kB 519308 PSS_kB 472464
+8004 orchestrator RSS_kB 12568 PSS_kB 9921
+services 5 total 1632 MB = 1,632 MB, cut against 1953 MB 16%
