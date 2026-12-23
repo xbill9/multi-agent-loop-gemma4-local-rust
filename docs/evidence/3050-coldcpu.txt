@@ -1,0 +1,5 @@
+# captured 2026-12-23 on host gpu by bench/coldcpu.py; google-adk 2.17.1, litellm 1.114.1, a2a-sdk 1.4.1
+first course: CPU seconds web 0.22, researcher 3.89, judge 3.94, content_builder 3.9, orchestrator 0.8, total 12.75
+  MB before: 122 244 245 244 164; after: 128 561 556 556 224
+second course: CPU seconds web 0.06, researcher 0.22, judge 0.09, content_builder 0.08, orchestrator 0.2, total 0.65
+CPU per model agent on the first course, rounded: 3.9 seconds

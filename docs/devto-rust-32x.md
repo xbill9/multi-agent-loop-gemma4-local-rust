@@ -8,7 +8,7 @@ cover_image: https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-lo
 
 Rewriting a four-agent ADK app in Rust took its memory from 1,953 MB to 63.0 MB on the same laptop. The work it does takes as long as before: six courses in 826 seconds with Rust and 827 with Python, because nearly all of that time is Gemma 4 generating text on the integrated GPU. Serving the same model from an RTX 3050 made the same Rust app 7 times faster.
 
-So the rewrite buys memory, and the model and its GPU set the speed. On a laptop that matters, because the model, the GPU, the browser and the agents all share the same RAM. Here the Python agents take almost 2 GB of it, next to a 2.6 GB model file.
+So the rewrite buys memory and a fast first request, and the model and its GPU set the speed after that. On a laptop that matters, because the model, the GPU, the browser and the agents all share the same RAM. Here the Python agents take almost 2 GB of it, next to a 2.6 GB model file.
 
 You can also get most of the saving without rewriting everything. The agents talk A2A, so a Rust agent can replace a Python one while the ADK orchestrator stays as it is. This article covers where the memory was, what the Rust version looks like, and what happened when the two were mixed.
 
@@ -35,27 +35,27 @@ Both editions use the same prompts, the same web page and the same model server.
 | Time outside the model, per course | 2.7 s | 1.4 s |
 | Courses finished | 6 of 6 | 6 of 6 |
 
-Rust halves the time spent outside the model, and that saves 1.3 seconds on a course that takes over two minutes. Single topics went either way: the life cycle of stars was 28.9 seconds faster in Python, and TCP congestion control was 23.7 seconds faster in Rust. The model writes a different amount each time, and that decides the wait.
+The time outside the model differs by 1.3 seconds on a course that takes over two minutes, and Python's figure includes a slow first course, covered in the next section. Single topics went either way: the life cycle of stars was 28.9 seconds faster in Python, and TCP congestion control was 23.7 seconds faster in Rust. The model writes a different amount each time, and that decides the wait.
 
 ---
 
 #### The Same App on a Faster GPU
 
-The faster the model answers, the more any delay in the agent code shows. Both editions also ran on a desktop with an 8 GB RTX 3050, through the six topics twice:
+The fair way to compare agent code is the time it controls: everything in a course except the model's own work. A faster GPU makes that time easier to see, so both editions also ran on a desktop with an 8 GB RTX 3050. Each was started fresh five times, in alternating order, and made two courses per start:
 
-| RTX 3050 | Python, ADK | Rust |
+| RTX 3050, median of five starts | Python, ADK | Rust |
 | :--- | ---: | ---: |
-| Memory, five services | 2,030 MB | 🥇 **60.9 MB** |
-| Six courses, set 1 | 150.5 s | 109.6 s |
-| Six courses, set 2 | 128.2 s | 128.0 s |
-| Share spent in the model, set 2 | 97.3% | 97.4% |
-| Time outside the model, per course, set 2 | 0.57 s | 0.56 s |
+| Memory, five services | 2,029 MB | 🥇 **59.2 MB** |
+| First course after a start, time outside the model | 12.3 s | 🥇 **1.0 s** |
+| Second course, time outside the model | 0.7 s | 0.5 s |
 
-The Rust app averaged 19.8 seconds per course here and 137.6 on the laptop. The agent code is the same on both, so the change comes from the model server and its GPU.
+The first course is where Rust is faster. Python took between 12.3 and 13.1 seconds there and Rust between 0.6 and 2.4, so the slowest Rust start beat the fastest Python one by almost 10 seconds. The cause is LiteLLM: ADK loads it on an agent's first model call, which costs about 3.9 seconds of processor time in each of the three agents that use it.
 
-The 41-second gap in set 1 has two causes. Python's first course after a start spent 15.3 seconds outside the model, and its next five averaged 0.81. The rest is the model: it wrote 18,935 tokens for Python and 15,509 for Rust, and one Python course needed an extra research round. In set 2 it was a Rust course that needed the extra round, and the totals came out level.
+From the second course on, the two are within a few tenths of a second, on courses that take 16 to 36 seconds. The runs show no clear winner there.
 
-Rust saves the memory on both machines and skips the slow first request. After that, the two editions wait for the same model.
+**Can Python load LiteLLM at startup?** Yes, with one line. The first course then spent 3.0 seconds outside the model, the services took 10.3 seconds to come up where they had taken 7.3, and memory stayed at 2,011 MB. Preloading moves most of the wait and keeps the memory.
+
+The Rust app averaged 19.8 seconds per course over twelve courses here, and 137.6 on the laptop. The agent code is the same on both, so that speedup of 7 times comes from the model server and its GPU.
 
 ---
 
@@ -70,7 +70,7 @@ The researcher, judge and content builder hold 1,608 MB between them, 82% of the
 | `litellm` | 289.7 MB |
 | ADK's agent and LiteLLM together | 366.1 MB |
 
-Each agent is its own process, so the app loads all of that three times. The fourth agent, the orchestrator, calls no model and holds 218 MB.
+Each agent is its own process, so the app loads all of that three times. Putting the three agents in one process would share it, and that process would still start at 366.1 MB, 5.8 times the whole Rust app. The fourth agent, the orchestrator, calls no model and holds 218 MB.
 
 The Rust agents reach the same model server with a plain HTTP client. Each of the five Rust services holds between 11.1 and 14.7 MB.
 
@@ -195,7 +195,7 @@ Then open http://localhost:8000 and type a topic:
 
 #### So, Which One?
 
-- **Stay with ADK in Python** while the agents are still changing, or when memory is plentiful. Sessions, callbacks and a developer API come with it, and the courses arrive just as fast.
+- **Stay with ADK in Python** while the agents are still changing, or when memory is plentiful. Sessions, callbacks and a developer API come with it, and after the first course they arrive just as fast.
 - **Port the agents that call the model** when memory is short. They hold 82% of it.
 - **Go all Rust** when the app has to start at once or fit in a small space. The price is writing the A2A wiring yourself: 416 lines here with its tests, shared by all four agents.
 
@@ -205,14 +205,15 @@ Then open http://localhost:8000 and type a topic:
 
 The goal of this article was to rewrite the ADK research and judge loop in Rust and compare the two on a laptop and on a desktop GPU. The key to the solution was A2A, which let each agent be replaced behind the same card. The results were:
 
-- 🟢 Memory for the five services went from 1,953 MB to 63.0 MB on the laptop, and from 2,030 MB to 60.9 MB on the RTX 3050 desktop.
+- 🟢 Memory for the five services went from 1,953 MB to 63.0 MB on the laptop, and from 2,029 MB to 59.2 MB on the RTX 3050 desktop.
+- 🟢 The first course after a start spent 1.0 seconds outside the model in Rust and 12.3 in Python.
 - 🟢 The three agents that load LiteLLM held 82% of the Python total.
 - 🟢 Rust and Python agents finished a course together in both directions.
 - 🟢 The RTX 3050 made the Rust app 7 times faster with the same agent code.
 - ⚠️ Six courses on the laptop took 825.7 seconds in Rust and 826.5 in Python. Course time follows the model and the GPU.
 - ⚠️ A Rust agent working with ADK has to remember each `contextId`, and a client has to skip parts marked `adk_thought`.
 
-Scope: a laptop with a Core i7-1360P, Iris Xe and 15 GiB of memory, and a desktop with a Core i7-5820K and an RTX 3050 OEM. Both used llama.cpp `7182ef7`, the same Gemma 4 E2B exact Q4_0 file at its default sampling settings, google-adk 2.17.1, LiteLLM 1.114.1 and a2a-sdk 1.4.1, on 2026-12-22 and 2026-12-23. The desktop served the model through CUDA with flash attention, a larger context and a small drafter model, so the 7 times compares two whole setups; some supporting Python packages and the `rustc` release (1.100.1 and 1.99.1) also differ between the machines. Each edition ran six topics once on the laptop and twice on the desktop. The second desktop set used the same Python processes and freshly started Rust ones. Each row of the mixing table is one Erie Canal course. Memory is resident memory summed over the services, read after six courses, except in the mixing table, where the two rows with Rust agents were read after one course. It counts shared library pages once per process; the model server is left out because both editions share it. Startup is the median of five starts of the judge. The scores check that a course has a title and sections, and leave its facts unchecked. The app runs on local machines only; there is no hosted deployment.
+Scope: a laptop with a Core i7-1360P, Iris Xe and 15 GiB of memory, and a desktop with a Core i7-5820K and an RTX 3050 OEM. Both used llama.cpp `7182ef7`, the same Gemma 4 E2B exact Q4_0 file at its default sampling settings, google-adk 2.17.1, LiteLLM 1.114.1 and a2a-sdk 1.4.1, on 2026-12-22 and 2026-12-23. The desktop served the model through CUDA with flash attention, a larger context and a small drafter model, so the 7 times compares two whole setups; some supporting Python packages and the `rustc` release (1.100.1 and 1.99.1) also differ between the machines. Each edition ran six topics once on the laptop. The desktop table is one topic, the Erie Canal, and the 19.8-second average is two runs of the six topics. Time outside the model is the course's wall time minus the prompt and generation time that llama.cpp reports, so it includes the Wikipedia searches. Each row of the mixing table is one Erie Canal course. Memory is resident memory summed over the services, read after six courses on the laptop and two on the desktop, except in the mixing table, where the two rows with Rust agents were read after one course. It counts shared library pages once per process; with those pages split between the processes, one start of each on the desktop measured 1,775 MB for Python and 46 MB for Rust. The model server is left out because both editions share it. Startup is the median of five starts of the judge. On the desktop the judge passed 25 of 25 Python courses and 21 of 23 Rust ones, a gap within chance at these counts (Fisher's exact test, p = 0.22); the two Rust misses ran out of rounds and still produced a course. The scores check that a course has a title and sections, and leave its facts unchecked. The app runs on local machines only; there is no hosted deployment.
 
 The strategy for moving an ADK agent loop to Rust was validated with an incremental step by step approach.
 

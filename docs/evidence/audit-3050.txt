@@ -1,0 +1,23 @@
+# arithmetic by script, 2026-12-23, host gpu; google-adk 2.17.1, litellm 1.114.1, a2a-sdk 1.4.1
+first course after a start, seconds outside the model, rust: median 1.0 range 0.6 to 2.4 n 5 values [2.43, 0.71, 1.68, 1.03, 0.55]
+first course after a start, seconds outside the model, python: median 12.3 range 12.3 to 13.1 n 5 values [12.89, 12.27, 12.27, 12.28, 13.08]
+  Mann-Whitney two-sided exact p = 0.0079
+second course after a start, seconds outside the model, rust: median 0.5 range 0.4 to 1.2 n 5 values [0.42, 0.55, 1.24, 0.52, 0.39]
+second course after a start, seconds outside the model, python: median 0.7 range 0.5 to 1.1 n 5 values [0.58, 0.74, 1.1, 0.52, 0.93]
+  Mann-Whitney two-sided exact p = 0.3095
+later courses (set 2 and second courses), outside the model, rust: median 0.50 range 0.39 to 1.24 n 11 values [0.6, 0.4, 0.4, 1.0, 0.5, 0.4, 0.42, 0.55, 1.24, 0.52, 0.39] mean 0.58
+later courses (set 2 and second courses), outside the model, python: median 0.60 range 0.50 to 1.10 n 11 values [0.5, 0.6, 0.5, 0.5, 0.7, 0.6, 0.58, 0.74, 1.1, 0.52, 0.93] mean 0.66
+  Mann-Whitney two-sided p = 0.113, median difference 0.10 s
+rust services up s median 0.6 range 0.1 to 0.6 n 5 values [0.6, 0.1, 0.6, 0.6, 0.6]
+rust memory MB after two courses median 59.2 range 58.8 to 59.7 n 5 values [59.7, 58.9, 59.2, 59.6, 58.8]
+python services up s median 7.3 range 7.3 to 7.3 n 5 values [7.3, 7.3, 7.3, 7.3, 7.3]
+python memory MB after two courses median 2028.6 range 2025.5 to 2031.3 n 5 values [2028.6, 2028.6, 2027.8, 2025.5, 2031.3]
+python-preload up 10.3 s first course outside 3.0 s; after one course RSS 2,011 MB PSS 1,760 MB
+python up 7.3 s first course outside 13.5 s; after one course RSS 2,026 MB PSS 1,775 MB
+rust up 0.6 s first course outside 2.0 s; after one course RSS 59 MB PSS 46 MB
+python-preload up 10.3 s first course outside 3.0 s; after one course RSS 2,009 MB PSS 1,758 MB
+PSS ratio 38x RSS ratio 34x
+rust RTX 3050 courses 23 judge pass 21
+python RTX 3050 courses 25 judge pass 25
+laptop python minus rust per topic [7.3, -7.2, 7.2, -1.3, 23.7, -28.9] mean 0.1 s, Wilcoxon signed-rank p = 0.88
+one ADK+LiteLLM process 366.1 MB / Rust five services 63.0 MB = 5.8

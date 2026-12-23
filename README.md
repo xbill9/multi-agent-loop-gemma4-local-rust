@@ -23,7 +23,7 @@ Measured on host `pika`: Core i5-1340P, Iris Xe, 8 GiB, llama.cpp `7182ef7` Vulk
 
 **On this iGPU, E2B generates 17 tokens per second** (llama-server's own timing), so the run time is the model's.
 
-**On faster hardware the same agents finish in seconds, and their memory stays put.** Later runs of the same six topics, compared with the Python edition on the same machine (2026-12-22 and 2026-12-23, google-adk 2.17.1, a2a-sdk 1.4.1, A2A protocol 1.0 in both editions; every course passed the judge):
+**On faster hardware the same agents finish in seconds, and their memory stays put.** Later runs of the same six topics, compared with the Python edition on the same machine (2026-12-22 and 2026-12-23, google-adk 2.17.1, a2a-sdk 1.4.1, A2A protocol 1.0 in both editions):
 
 | Host | Edition | Six courses | Five services after six courses |
 | :--- | :--- | ---: | ---: |
@@ -32,7 +32,7 @@ Measured on host `pika`: Core i5-1340P, Iris Xe, 8 GiB, llama.cpp `7182ef7` Vulk
 | `gpu`, RTX 3050 OEM, two passes | Rust | 109.6 s, 128.0 s | 60.9 MB |
 | `gpu`, RTX 3050 OEM, two passes | Python | 150.5 s, 128.2 s | 2,030 MB |
 
-Python's first course after a start spent 15.3 s outside the model on the RTX 3050; after that both editions spent about 0.6 s per course outside it. Rows: `results/smoke-irisxe-yoga9i-current.jsonl`, `results/smoke-irisxe-yoga9i-python.jsonl`, `results/smoke-3050*.jsonl`; arithmetic: `docs/evidence/compare-3050.txt`.
+**The first course after a start spends a median 12.3 s outside the model in Python and 1.0 s in Rust** (five fresh starts each on the RTX 3050); the second course spends 0.7 s and 0.5 s. ADK loads LiteLLM on each agent's first model call. Loading it at startup cut Python's first course to 3.0 s, added 3 s to startup and left memory at 2,011 MB. On this host the judge passed 25 of 25 Python courses and 21 of 23 Rust courses (Fisher's exact p = 0.22). Scripts: `bench/`; statistics: `docs/evidence/audit-3050.txt`, `docs/evidence/stat_audit.json`. Rows: `results/coldstart-3050.jsonl`, `results/preload-pss-3050.jsonl`, `results/smoke-irisxe-yoga9i-current.jsonl`, `results/smoke-irisxe-yoga9i-python.jsonl`, `results/smoke-3050*.jsonl`; arithmetic: `docs/evidence/compare-3050.txt`.
 
 ---
 

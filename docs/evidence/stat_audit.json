@@ -1,0 +1,140 @@
+{
+ "date": "2026-12-23",
+ "tools": "scipy, research-audit MCP server (verify_fisher_exact, verify_wilson_ci)",
+ "env": "google-adk 2.17.1, litellm 1.114.1, a2a-sdk 1.4.1",
+ "claims": [
+  {
+   "id": "cold-first-course",
+   "statement": "First course after a start, seconds outside the model, Python then Rust",
+   "paper_value": {
+    "s": [
+     12.3,
+     1.0
+    ]
+   },
+   "paper_source": "docs/devto-rust-32x.md",
+   "computed": {
+    "s": [
+     12.28,
+     1.03
+    ],
+    "p": 0.0079
+   },
+   "verdict": "VERIFIED",
+   "reason": "5 starts each, complete separation; Mann-Whitney exact two-sided",
+   "conclusion": "HOLDS"
+  },
+  {
+   "id": "later-courses",
+   "statement": "Second course, seconds outside the model, Python then Rust",
+   "paper_value": {
+    "s": [
+     0.7,
+     0.5
+    ]
+   },
+   "paper_source": "docs/devto-rust-32x.md",
+   "computed": {
+    "s": [
+     0.74,
+     0.52
+    ],
+    "p": 0.3095
+   },
+   "verdict": "VERIFIED",
+   "reason": "5 each; over all 11 later courses each p = 0.113",
+   "conclusion": "WITHIN NOISE, stated as no clear winner"
+  },
+  {
+   "id": "memory-3050",
+   "statement": "Five services MB on the RTX 3050, Python then Rust",
+   "paper_value": {
+    "mb": [
+     2029,
+     59.2
+    ]
+   },
+   "paper_source": "docs/devto-rust-32x.md",
+   "computed": {
+    "mb": [
+     2028.6,
+     59.2
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "ranges 2025.5-2031.3 and 58.8-59.7 over 5 starts",
+   "conclusion": "HOLDS"
+  },
+  {
+   "id": "laptop-time",
+   "statement": "Six courses on the laptop, seconds, Python then Rust",
+   "paper_value": {
+    "s": [
+     826.5,
+     825.7
+    ]
+   },
+   "paper_source": "docs/devto-rust-32x.md",
+   "computed": {
+    "s": [
+     826.5,
+     825.7
+    ],
+    "wilcoxon_p": 0.88
+   },
+   "verdict": "VERIFIED",
+   "reason": "paired by topic, n = 6; too few to prove equality",
+   "conclusion": "HOLDS as no measured difference"
+  },
+  {
+   "id": "judge-pass",
+   "statement": "Judge pass, Rust 21 of 23, Python 25 of 25",
+   "paper_value": {
+    "p": 0.22
+   },
+   "paper_source": "docs/devto-rust-32x.md",
+   "computed": {
+    "p": 0.2243,
+    "rust_ci": [
+     73.2,
+     97.6
+    ],
+    "python_ci": [
+     86.7,
+     100.0
+    ]
+   },
+   "verdict": "VERIFIED",
+   "reason": "Fisher's exact, two-sided; Wilson 95% intervals",
+   "conclusion": "WITHIN NOISE"
+  },
+  {
+   "id": "old-laptop-total",
+   "statement": "Six Rust courses on the laptop, total seconds",
+   "paper_value": {
+    "s": 831.1
+   },
+   "paper_source": "article at commit 667d9d3",
+   "computed": {
+    "s": 825.7
+   },
+   "verdict": "MISMATCH",
+   "reason": "older build, before the agents gained context memory; rerun on current code",
+   "conclusion": "superseded"
+  },
+  {
+   "id": "old-startup",
+   "statement": "Rust judge, start to agent card, ms",
+   "paper_value": {
+    "ms": 10
+   },
+   "paper_source": "article at commit 667d9d3",
+   "computed": {
+    "ms": 6
+   },
+   "verdict": "MISMATCH",
+   "reason": "older build; re-measured on current code",
+   "conclusion": "superseded"
+  }
+ ]
+}
