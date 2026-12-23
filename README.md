@@ -44,7 +44,7 @@ Each agent serves A2A v1.0 over JSON-RPC (`/jsonrpc`) and HTTP+JSON (`/rest`), w
 
 You need llama.cpp and the Gemma 4 E2B exact Q4_0 GGUF ([xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf), `gemma-4-E2B-it-q4_0-exact.gguf`, SHA-256 `419db9a6bf3bc15d770c85ccf9216827aa88c64fe8f3d72fbe5674f48efe2dc8`), and a Rust toolchain with edition 2024.
 
-`serve.sh e2b [1650ti|irisxe]` picks the hardware: `1650ti` (CUDA on a 4 GB GTX 1650 Ti with the QAT drafter, as in the Python edition, not run with this repo) when `nvidia-smi` is present, else `irisxe` (Vulkan on an Intel iGPU, flash attention off). Override `LLAMA_SERVER_BIN` and `MODEL_PATH` if your files live elsewhere.
+`serve.sh e2b [3050|1650ti|irisxe]` picks the hardware: `3050` (CUDA on an 8 GB RTX 3050 OEM with the QAT drafter, not run with this repo) when `nvidia-smi` names a 3050, `1650ti` (CUDA on a 4 GB GTX 1650 Ti with the QAT drafter, as in the Python edition, not run with this repo) for any other NVIDIA card, else `irisxe` (Vulkan on an Intel iGPU, flash attention off). Override `LLAMA_SERVER_BIN` and `MODEL_PATH` if your files live elsewhere.
 
 ```bash
 make serve      # Gemma 4 E2B on :8080
