@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.14" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Rust Saves You Memory. Speed Is Driven by the Underlying Model</title>
+  <meta name="description" content="A four-agent ADK app rewritten in Rust on the A2A SDK went from 1,953 MB of memory to 63.0 MB on the same laptop, and the courses took just as long. Moving the model to an RTX 3050 made them 7 times faster. Where the memory was, and how to port one agent at a time." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      color: light-dark(#1a1a1a, #fdfdfd);
+      background-color: #fdfdfd;
+      background-color: light-dark(#fdfdfd, #1a1a1a);
+      color-scheme: light dark;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a, a:visited {
+      color: inherit;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid;
+      border-color: #e6e6e6;
+      border-color: light-dark(#e6e6e6, #4c4c4c);
+      color: #606060;
+      color: light-dark(#606060, #b6b6b6);
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid currentColor;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid currentColor;
+      border-bottom: 1px solid currentColor;
+    }
+    th {
+      border-top: 1px solid currentColor;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    em, em em em, em em em em em {
+      font-style: italic;
+    }
+    em em, em em em em {
+      font-style: normal;
+    }
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+    @media print {
+      html {
+        color-scheme: light only;
+      }
+      html, body, pre, code {
+        background-color: transparent;
+      }
+      body, a, a:visited, blockquote {
+        color: black;
+      }
+      pre, code {
+        padding: 0;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>Rewriting a four-agent ADK app in Rust took its memory from 1,953 MB
+to 63.0 MB on the same laptop. The work it does takes as long as before:
+six courses in 826 seconds with Rust and 827 with Python, because nearly
+all of that time is Gemma 4 generating text on the integrated GPU.
+Serving the same model from an RTX 3050 made the same Rust app 7 times
+faster.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-local-rust/main/docs/medium/img/devto-cover.319780be.jpg" alt="Rust Saves You Memory. Speed Is Driven by the Underlying Model" /></figure>
+<p>So the rewrite buys memory and a fast first request, and the model
+and its GPU set the speed after that. On a laptop that matters, because
+the model, the GPU, the browser and the agents all share the same RAM.
+Here the Python agents take almost 2 GB of it, next to a 2.6 GB model
+file.</p>
+<p>You can also get most of the saving without rewriting everything. The
+agents talk A2A, so a Rust agent can replace a Python one while the ADK
+orchestrator stays as it is. This article covers where the memory was,
+what the Rust version looks like, and what happened when the two were
+mixed.</p>
+<p><a
+href="https://github.com/xbill9/multi-agent-loop-gemma4-local-rust">https://github.com/xbill9/multi-agent-loop-gemma4-local-rust</a></p>
+<hr />
+<h4 id="the-app">The App</h4>
+<p>It is the course creator from Google's ADK codelab. You type a topic,
+a researcher searches Wikipedia, and a judge passes the research or
+sends it back with feedback, for up to three rounds. A content builder
+then writes the course. Four agents and a web app make five services,
+and every model call goes to Gemma 4 E2B on the laptop's Iris Xe GPU
+through llama.cpp.</p>
+<p>Both editions use the same prompts, the same web page and the same
+model server.</p>
+<hr />
+<h4 id="the-same-six-topics-twice">The Same Six Topics, Twice</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-local-rust/main/docs/medium/img/devto-rust-32x-table-1.png"
+alt="Table: Python, ADK, Rust" /></p>
+<p>The time outside the model differs by 1.3 seconds on a course that
+takes over two minutes, and Python's figure includes a slow first
+course, covered in the next section. Single topics went either way: the
+life cycle of stars was 28.9 seconds faster in Python, and TCP
+congestion control was 23.7 seconds faster in Rust. The model writes a
+different amount each time, and that decides the wait.</p>
+<hr />
+<h4 id="the-same-app-on-a-faster-gpu">The Same App on a Faster GPU</h4>
+<p>The fair way to compare agent code is the time it controls:
+everything in a course except the model's own work. A faster GPU makes
+that time easier to see, so both editions also ran on a desktop with an
+8 GB RTX 3050. Each was started fresh five times, in alternating order,
+and made two courses per start:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-local-rust/main/docs/medium/img/devto-rust-32x-table-2.png"
+alt="Table: RTX 3050, median of five starts, Python, ADK, Rust" /></p>
+<p>The first course is where Rust is faster. Python took between 12.3
+and 13.1 seconds there and Rust between 0.6 and 2.4, so the slowest Rust
+start beat the fastest Python one by almost 10 seconds. The cause is
+LiteLLM: ADK loads it on an agent's first model call, which costs about
+3.9 seconds of processor time in each of the three agents that use
+it.</p>
+<p>From the second course on, the two are within a few tenths of a
+second, on courses that take 16 to 36 seconds. The runs show no clear
+winner there.</p>
+<p><strong>Can Python load LiteLLM at startup?</strong> Yes, with one
+line. The first course then spent 3.0 seconds outside the model, the
+services took 10.3 seconds to come up where they had taken 7.3, and
+memory stayed at 2,011 MB. Preloading moves most of the wait and keeps
+the memory.</p>
+<p>The Rust app averaged 19.8 seconds per course over twelve courses
+here, and 137.6 on the laptop. The agent code is the same on both, so
+that speedup of 7 times comes from the model server and its GPU.</p>
+<hr />
+<h4 id="where-the-19-gb-was">Where the 1.9 GB Was</h4>
+<p>The researcher, judge and content builder hold 1,608 MB between them,
+82% of the Python total. Those are the three agents that call the model,
+and they do it through LiteLLM. Loading libraries into a fresh
+<code>python3</code> shows what each one brings:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-local-rust/main/docs/medium/img/devto-rust-32x-table-3.png"
+alt="Table: Loaded into a new process, Memory" /></p>
+<p>Each agent is its own process, so the app loads all of that three
+times. Putting the three agents in one process would share it, and that
+process would still start at 366.1 MB, 5.8 times the whole Rust app. The
+fourth agent, the orchestrator, calls no model and holds 218 MB.</p>
+<p>The Rust agents reach the same model server with a plain HTTP client.
+Each of the five Rust services holds between 11.1 and 14.7 MB.</p>
+<hr />
+<h4 id="the-loop-is-a-for-loop">The Loop Is a <code>for</code> Loop</h4>
+<p>ADK builds this from a <code>LoopAgent</code> with an escalation
+checker, inside a <code>SequentialAgent</code>. In Rust it is a loop
+with a <code>break</code>. Here it is with the progress messages,
+logging and test switch left out:</p>
+<pre class="rust"><code>let mut rounds: Vec&lt;Round&gt; = Vec::new();
+for n in 1..=cfg.max_rounds {
+    let research = researcher
+        .ask(&amp;researcher_message(&amp;request, &amp;rounds))
+        .await
+        .context(&quot;researcher&quot;)?;
+    let reply = judge
+        .ask(&amp;judge_message(&amp;request, &amp;research.text))
+        .await
+        .context(&quot;judge&quot;)?;
+    let verdict = parse_verdict(&amp;reply.text);
+    let passed = verdict.as_ref().is_some_and(|v| v.passed());
+    rounds.push(Round { findings: research.text, wiki_calls, verdict, forced });
+    if passed {
+        break;
+    }
+}
+let course = builder
+    .ask(&amp;builder_message(cfg.context, &amp;request, &amp;rounds))
+    .await
+    .context(&quot;content builder&quot;)?;</code></pre>
+<p><code>researcher</code>, <code>judge</code> and <code>builder</code>
+are remote agents, and each <code>ask</code> is one A2A message. The
+whole state of a run is the <code>rounds</code> vector. When an agent
+fails, the <code>?</code> ends the run with an error that names it.</p>
+<p>The loop does its job. In a run where the first round was made to
+fail with "Add specific dates, the key people involved, and figures with
+numbers", the researcher changed its search:</p>
+<pre class="plaintext"><code>search_wikipedia query=&quot;history of the Erie Canal&quot;
+search_wikipedia query=&quot;history of the Erie Canal specific dates and figures&quot;</code></pre>
+<p>The judge passed the second round.</p>
+<hr />
+<h4 id="two-settings-that-keep-a-2b-model-on-track">Two Settings That
+Keep a 2B Model on Track</h4>
+<p><strong>Require the first search.</strong> Told only in its
+instructions to search first, Gemma 4 E2B skipped the search on 2 of 6
+topics in <a
+href="https://github.com/xbill9/multi-agent-loop-gemma4-local">the
+Python edition's tests</a>. The Rust researcher sends
+<code>tool_choice: "required"</code> on its first call, and it searched
+on all six.</p>
+<p><strong>Give the judge a schema.</strong> The judge's request carries
+a JSON schema that allows <code>pass</code> or <code>fail</code>, and
+llama.cpp holds the model to it. All six verdicts parsed.</p>
+<hr />
+<h4 id="port-one-agent-at-a-time">Port One Agent at a Time</h4>
+<p>Every agent publishes an A2A card, and the caller needs only its
+address. That makes the language of each agent a separate decision.
+Every agent in both editions serves A2A protocol 1.0, which is what
+<code>a2a-sdk</code> 1.x gives an ADK agent. Both mixes finished the
+Erie Canal course, and the Python orchestrator also took the Rust agents
+through a forced second round:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-local-rust/main/docs/medium/img/devto-rust-32x-table-4.png"
+alt="Table: Orchestrator and web app, Researcher, judge, builder, Course, Memory" /></p>
+<p>The third row is the one to try first. The ADK orchestrator is
+unchanged and points at three Rust agents through the environment
+variables it already reads:</p>
+<pre class="bash"><code>export RESEARCHER_AGENT_CARD_URL=http://localhost:8001/.well-known/agent-card.json
+export JUDGE_AGENT_CARD_URL=http://localhost:8002/.well-known/agent-card.json
+export CONTENT_BUILDER_AGENT_CARD_URL=http://localhost:8003/.well-known/agent-card.json</code></pre>
+<p>That removes 79% of the memory and keeps ADK's sessions and tooling
+around the loop. Porting only the orchestrator and web app, the second
+row, removes 16%, because the three LiteLLM agents stay.</p>
+<hr />
+<h4 id="what-adk-expects-from-the-other-side">What ADK Expects From the
+Other Side</h4>
+<p>A2A carries the messages. Two ADK habits decide whether the agents
+understand each other, and both only show up in a mixed run.</p>
+<p><strong>ADK expects a remote agent to remember.</strong> On the first
+round it sends the whole conversation. After that it sends only what is
+new since that agent's last reply, along with the <code>contextId</code>
+the agent returned. An agent that keeps no history gets the judge's
+feedback in round 2 without the request it belongs to. So the Rust
+agents keep the earlier turns of each context and put them in front of
+the new message:</p>
+<pre class="rust"><code>fn recall(&amp;self, context_id: &amp;str, text: &amp;str) -&gt; String {
+    let held = self.0.lock().expect(&quot;memory lock&quot;);
+    match held.iter().find(|(id, _)| id == context_id) {
+        Some((_, past)) =&gt; format!(&quot;Earlier in this conversation:\n{past}\n\nNow:\n{text}&quot;),
+        None =&gt; text.to_string(),
+    }
+}</code></pre>
+<p><strong>ADK replies can include the model's reasoning.</strong> It
+arrives as a text part ahead of the answer, marked in the part's
+metadata:</p>
+<pre class="plaintext"><code>{&quot;text&quot;: &quot;Thinking Process: ...&quot;, &quot;metadata&quot;: {&quot;adk_thought&quot;: true}}
+{&quot;text&quot;: &quot;{\&quot;status\&quot;: \&quot;fail\&quot;, \&quot;feedback\&quot;: \&quot;...\&quot;}&quot;}</code></pre>
+<p>A client that joins every text part gets a verdict that no longer
+parses as JSON, and the loop runs an extra round. The Rust client drops
+the marked parts before it reads the reply.</p>
+<p>Both rules hold for an A2A agent in any language that works with
+ADK.</p>
+<hr />
+<h4 id="run-it">Run It</h4>
+<p>You need <a
+href="https://github.com/ggml-org/llama.cpp">llama.cpp</a> built for
+your GPU (Vulkan for the Iris Xe, CUDA for the RTX 3050), a Rust
+toolchain with edition 2024, and <a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">the
+Gemma 4 E2B model file</a>.</p>
+<pre class="bash"><code>make serve      # Gemma 4 E2B on :8080
+make run        # build, then the four agents and the web app
+make smoke      # in a second terminal: six topics, scored by code</code></pre>
+<p>Then open http://localhost:8000 and type a topic:</p>
+<p><img
+src="https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-local-rust/main/docs/ui-erie-canal-course.jpg"
+alt="The finished course page: a table of contents on the left and the Erie Canal course on the right" /></p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<ul>
+<li><strong>Stay with ADK in Python</strong> while the agents are still
+changing, or when memory is plentiful. Sessions, callbacks and a
+developer API come with it, and after the first course they arrive just
+as fast.</li>
+<li><strong>Port the agents that call the model</strong> when memory is
+short. They hold 82% of it.</li>
+<li><strong>Go all Rust</strong> when the app has to start at once or
+fit in a small space. The price is writing the A2A wiring yourself: 416
+lines here with its tests, shared by all four agents.</li>
+</ul>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to rewrite the ADK research and judge
+loop in Rust and compare the two on a laptop and on a desktop GPU. The
+key to the solution was A2A, which let each agent be replaced behind the
+same card. The results were:</p>
+<ul>
+<li>🟢 Memory for the five services went from 1,953 MB to 63.0 MB on the
+laptop, and from 2,029 MB to 59.2 MB on the RTX 3050 desktop.</li>
+<li>🟢 The first course after a start spent 1.0 seconds outside the
+model in Rust and 12.3 in Python.</li>
+<li>🟢 The three agents that load LiteLLM held 82% of the Python
+total.</li>
+<li>🟢 Rust and Python agents finished a course together in both
+directions.</li>
+<li>🟢 The RTX 3050 made the Rust app 7 times faster with the same agent
+code.</li>
+<li>⚠️ Six courses on the laptop took 825.7 seconds in Rust and 826.5 in
+Python. Course time follows the model and the GPU.</li>
+<li>⚠️ A Rust agent working with ADK has to remember each
+<code>contextId</code>, and a client has to skip parts marked
+<code>adk_thought</code>.</li>
+</ul>
+<p>Scope: a laptop with a Core i7-1360P, Iris Xe and 15 GiB of memory,
+and a desktop with a Core i7-5820K and an RTX 3050 OEM. Both used
+llama.cpp <code>7182ef7</code>, the same Gemma 4 E2B exact Q4_0 file at
+its default sampling settings, google-adk 2.17.1, LiteLLM 1.114.1 and
+a2a-sdk 1.4.1, on 2026-12-22 and 2026-12-23. The desktop served the
+model through CUDA with flash attention, a larger context and a small
+drafter model, so the 7 times compares two whole setups; some supporting
+Python packages and the <code>rustc</code> release (1.100.1 and 1.99.1)
+also differ between the machines. Each edition ran six topics once on
+the laptop. The desktop table is one topic, the Erie Canal, and the
+19.8-second average is two runs of the six topics. Time outside the
+model is the course's wall time minus the prompt and generation time
+that llama.cpp reports, so it includes the Wikipedia searches. Each row
+of the mixing table is one Erie Canal course. Memory is resident memory
+summed over the services, read after six courses on the laptop and two
+on the desktop, except in the mixing table, where the three rows with
+Rust services were read after one course. It counts shared library pages
+once per process; with those pages split between the processes, one
+start of each on the desktop measured 1,775 MB for Python and 46 MB for
+Rust. The model server is left out because both editions share it.
+Startup is the median of five starts of the judge. On the desktop the
+judge passed 25 of 25 Python courses and 21 of 23 Rust ones, a gap
+within chance at these counts (Fisher's exact test, p = 0.22); the two
+Rust misses ran out of rounds and still produced a course. The scores
+check that a course has a title and sections, and leave its facts
+unchecked. The app runs on local machines only; there is no hosted
+deployment.</p>
+<p>The strategy for moving an ADK agent loop to Rust was validated with
+an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/multi-agent-loop-gemma4-local-rust">multi-agent-loop-gemma4-local-rust
+on GitHub</a></li>
+<li><a
+href="https://github.com/xbill9/multi-agent-loop-gemma4-local">multi-agent-loop-gemma4-local:
+the Python edition</a></li>
+<li><a
+href="https://github.com/xbill9/multi-agent-loop">multi-agent-loop: the
+ADK codelab and its code</a></li>
+<li><a href="https://github.com/a2aproject/a2a-rs">The A2A Rust
+SDK</a></li>
+<li><a href="https://github.com/GoogleCloudPlatform/devrel-demos">The
+codelab's original source</a></li>
+<li><a
+href="https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf">Exact
+Q4_0 Gemma 4 E2B GGUF on Hugging Face</a></li>
+</ul>
+<p>Hope you enjoyed it!</p>
+</body>
+</html>

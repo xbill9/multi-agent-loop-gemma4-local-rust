@@ -1,0 +1,7 @@
+devto-gde = https://dev.to/gde/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-1o19
+builder = SKIP
+medium = PENDING
+substack = PENDING
+linkedin = PENDING
+repo = https://github.com/xbill9/multi-agent-loop-gemma4-local-rust
+slack = SKIP
