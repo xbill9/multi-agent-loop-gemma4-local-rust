@@ -1,0 +1,16 @@
+# llama-server metrics after the six smoke topics, one browser run and one short check
+llamacpp:prompt_tokens_total 24799
+llamacpp:prompt_tokens_cached_total 1257
+llamacpp:prompt_seconds_total 74.5494
+llamacpp:tokens_predicted_total 19558
+llamacpp:tokens_predicted_seconds_total 919.92
+llamacpp:n_decode_total 19630
+llamacpp:n_tokens_max 3310
+llamacpp:spec_decode_num_draft_tokens_total 0
+llamacpp:spec_decode_num_accepted_tokens_total 0
+llamacpp:spec_decode_num_drafts_total 0
+llamacpp:prompt_tokens_seconds 326.645
+llamacpp:predicted_tokens_seconds 20.3985
+llamacpp:requests_processing 0
+llamacpp:requests_deferred 0
+llamacpp:n_busy_slots_per_decode 1

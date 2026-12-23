@@ -1,0 +1,39 @@
+{
+  "name": "judge",
+  "description": "Evaluates research findings for completeness and accuracy.",
+  "version": "0.1.0",
+  "supportedInterfaces": [
+    {
+      "url": "http://localhost:8002/jsonrpc",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    },
+    {
+      "url": "http://localhost:8002/rest",
+      "protocolBinding": "HTTP+JSON",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "capabilities": {
+    "streaming": true,
+    "pushNotifications": false
+  },
+  "defaultInputModes": [
+    "text/plain"
+  ],
+  "defaultOutputModes": [
+    "text/plain",
+    "application/json"
+  ],
+  "skills": [
+    {
+      "id": "judge",
+      "name": "Judge research",
+      "description": "Returns a pass or fail verdict with feedback, as JSON.",
+      "tags": [
+        "course",
+        "gemma"
+      ]
+    }
+  ]
+}

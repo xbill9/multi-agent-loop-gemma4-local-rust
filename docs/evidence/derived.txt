@@ -1,0 +1,8 @@
+# arithmetic over the files in this directory and results/, by script
+rust 5 services RSS MB 50.8
+python 5 services RSS MB after start 1013  after one course 1942  ratio 38.2
+rust startup ms median 10 6 21
+python startup ms median 1534 1527 1800
+model calls 24 model s 822.6 wall s 831.1 outside s 8.5 per course s 1.4 model share % 99.0
+per role s: first call 1.7 research write 50.3 judge 22.2 builder 64.3
+seconds median 140.45 min 112.1 max 166.5 chars 5191 7414 h2 4 6

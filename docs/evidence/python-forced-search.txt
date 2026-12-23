@@ -1,0 +1,2 @@
+# from multi-agent-loop-gemma4-local README.md at 032f81f
+**Without a forced first search, E2B often skips the tool.** Told in its instructions to always call `search_wikipedia` first, the researcher still answered from its own knowledge for 2 of 6 topics. A `before_model_callback` that sets the tool mode to `ANY` whenever the latest turn is a request rather than a tool result brings it to 6 of 6.

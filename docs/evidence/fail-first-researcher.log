@@ -1,0 +1,5 @@
+2026-12-23T01:19:37.520144Z  INFO multi_agent_loop::a2a_util: researcher on 127.0.0.1:8001, card http://localhost:8001/.well-known/agent-card.json
+2026-12-23T01:19:44.584666Z  INFO researcher: search_wikipedia query="history of the Erie Canal"
+2026-12-23T01:20:27.483043Z  INFO researcher: research done searches=1
+2026-12-23T01:20:31.227094Z  INFO researcher: search_wikipedia query="history of the Erie Canal specific dates and figures"
+2026-12-23T01:21:31.461151Z  INFO researcher: research done searches=1

@@ -1,0 +1,5 @@
+2026-12-23T01:19:38.071865Z  INFO orchestrator: orchestrator config builder_context="full" fail_first=true
+2026-12-23T01:19:38.073548Z  INFO multi_agent_loop::a2a_util: course_creation_pipeline on 127.0.0.1:8004, card http://localhost:8004/.well-known/agent-card.json
+2026-12-23T01:20:27.483358Z  INFO orchestrator: JUDGE_FAIL_FIRST: first round forced to fail
+2026-12-23T01:20:27.483373Z  INFO orchestrator: round done round=1 verdict=Some(Verdict { status: "fail", feedback: "Too general. Add specific dates, the key people involved, and figures with numbers." }) wiki_calls=1
+2026-12-23T01:21:55.532170Z  INFO orchestrator: round done round=2 verdict=Some(Verdict { status: "pass", feedback: "The research findings are excellent and significantly surpass the initial vague state. They successfully incorporate specific dates (1808, 1817, October 26, 1825), named key political figures (Governor DeWitt Clinton), and added specific engineering details (hydraulic cement, floati

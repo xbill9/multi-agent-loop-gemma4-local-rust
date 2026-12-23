@@ -1,0 +1,19 @@
+# captured 2026-12-22T20:23:38-05:00 on yoga9i, Python edition
+Python 3.14.7
+a2a-sdk                                        1.4.1
+google-adk                                     2.17.1
+litellm                                        1.114.1
+after start:
+8000 /home/xbill/.pyenv/versions/3.14.7/bin/python3 -m uvicorn ma VmHWM: 117684 kB  VmRSS: 117684 kB  
+8001 /home/xbill/.pyenv/versions/3.14.7/bin/python3 adk_app.py -- VmHWM: 238476 kB  VmRSS: 238476 kB  
+8002 /home/xbill/.pyenv/versions/3.14.7/bin/python3 adk_app.py -- VmHWM: 238720 kB  VmRSS: 238720 kB  
+8003 /home/xbill/.pyenv/versions/3.14.7/bin/python3 adk_app.py -- VmHWM: 238312 kB  VmRSS: 238312 kB  
+8004 /home/xbill/.pyenv/versions/3.14.7/bin/python3 adk_app.py -- VmHWM: 156260 kB  VmRSS: 156260 kB  
+{"arm": "", "topic": "the history of the Erie Canal", "seconds": 138.3, "rounds": 1, "wiki_calls": 1, "judge": "pass", "course_chars": 5179, "h1": true, "h2": 4, "builder_prompt_tokens": [1421], "numbers": 13}
+1 of 1 topics: course with H1 and H2, researcher searched Wikipedia
+after one course:
+8000 /home/xbill/.pyenv/versions/3.14.7/bin/python3 -m uvicorn ma VmHWM: 122196 kB  VmRSS: 122196 kB  
+8001 /home/xbill/.pyenv/versions/3.14.7/bin/python3 adk_app.py -- VmHWM: 527744 kB  VmRSS: 527744 kB  
+8002 /home/xbill/.pyenv/versions/3.14.7/bin/python3 adk_app.py -- VmHWM: 518124 kB  VmRSS: 518124 kB  
+8003 /home/xbill/.pyenv/versions/3.14.7/bin/python3 adk_app.py -- VmHWM: 518128 kB  VmRSS: 518128 kB  
+8004 /home/xbill/.pyenv/versions/3.14.7/bin/python3 adk_app.py -- VmHWM: 210244 kB  VmRSS: 210244 kB  

@@ -1,0 +1,25 @@
+src/a2a_util.rs:0
+src/gemma.rs:3
+src/lib.rs:0
+src/pipeline.rs:4
+src/wiki.rs:2
+  339 src/a2a_util.rs
+  175 src/gemma.rs
+   26 src/lib.rs
+  258 src/pipeline.rs
+  104 src/wiki.rs
+   60 src/bin/content_builder.rs
+   52 src/bin/judge.rs
+  139 src/bin/orchestrator.rs
+   88 src/bin/researcher.rs
+  130 src/bin/smoke.rs
+  102 src/bin/web.rs
+ 1473 total
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s

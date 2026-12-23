@@ -1,0 +1,43 @@
+$ curl -s localhost:8002/jsonrpc -H "content-type: application/json" -H "A2A-Version: 1.0" -d @ask.json | jq
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "task": {
+      "artifacts": [
+        {
+          "artifactId": "01a2a07b-40df-77e0-921b-0df82836e8ed",
+          "name": "reply",
+          "parts": [
+            {
+              "text": "{\n  \"feedback\": \"The research findings are insufficient. They provide only the most basic identification of the Erie Canal but lack the historical depth and detail required to create a high-quality course. To develop a comprehensive history course, you need to research the following areas:\",\n  \"status\": \"fail\"\n}"
+            },
+            {
+              "data": {
+                "feedback": "The research findings are insufficient. They provide only the most basic identification of the Erie Canal but lack the historical depth and detail required to create a high-quality course. To develop a comprehensive history course, you need to research the following areas:",
+                "status": "fail"
+              }
+            }
+          ]
+        }
+      ],
+      "contextId": "01a2a07b-2a5e-7509-bc93-d68343d5b31f",
+      "id": "01a2a07b-2a5e-7509-bc93-d6821ac9badf",
+      "status": {
+        "message": {
+          "contextId": "01a2a07b-2a5e-7509-bc93-d68343d5b31f",
+          "messageId": "01a2a07b-40df-77e0-921b-0df7c102285e",
+          "parts": [
+            {
+              "text": "{\n  \"feedback\": \"The research findings are insufficient. They provide only the most basic identification of the Erie Canal but lack the historical depth and detail required to create a high-quality course. To develop a comprehensive history course, you need to research the following areas:\",\n  \"status\": \"fail\"\n}"
+            }
+          ],
+          "role": "ROLE_AGENT",
+          "taskId": "01a2a07b-2a5e-7509-bc93-d6821ac9badf"
+        },
+        "state": "TASK_STATE_COMPLETED",
+        "timestamp": "2026-12-23T01:19:21.823014066Z"
+      }
+    }
+  }
+}

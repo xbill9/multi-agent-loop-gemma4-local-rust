@@ -1,0 +1,2 @@
+{"arm":"fail-first","builder_context":"full","builder_prompt_tokens":2680,"course_chars":6599,"h1":true,"h2":4,"judge":"pass","numbers":27,"result_lines":1,"rounds":2,"seconds":209.1,"topic":"the history of the Erie Canal","wiki_calls":[1,1]}
+1 of 1 topics: course with H1 and H2, researcher searched Wikipedia every round

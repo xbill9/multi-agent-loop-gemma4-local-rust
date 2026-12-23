@@ -1,0 +1,27 @@
+# captured 2026-12-22T20:19:15-05:00 on yoga9i
+$ host
+Model name:                              13th Gen Intel(R) Core(TM) i7-1360P
+               total        used        free      shared  buff/cache   available
+Mem:            15Gi        10Gi       652Mi       3.6Gi       8.5Gi       5.3Gi
+	deviceName         = Intel(R) Iris(R) Xe Graphics (RPL-P)
+	driverInfo         = Mesa 26.3.2-2
+rustc 1.100.1 (20ddd0171 2026-11-25)
+version: 0.7.0-dev (build 11699, commit 7182ef71e)
+built with GNU 16.2.0 for Linux x86_64
+multi-agent-loop v0.1.0 (/home/xbill/multi-agent-loop-gemma4-local-rust)
+├── a2a-client-lf v0.3.1
+├── a2a-lf v0.4.4
+├── a2a-server-lf v0.6.1
+├── anyhow v1.0.105
+├── axum v0.8.9
+├── chrono v0.4.46
+├── futures v0.3.34
+├── regex v1.13.2
+├── reqwest v0.13.5
+├── serde v1.0.230
+├── serde_json v1.0.157
+├── tokio v1.55.0
+├── tower-http v0.7.1
+├── tracing v0.1.45
+└── tracing-subscriber v0.3.24
+performance

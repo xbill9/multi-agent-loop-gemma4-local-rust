@@ -1,0 +1,8 @@
+target/release/smoke "the history of the Erie Canal" "how vaccines train the immune system" "the basics of photosynthesis" "the French Revolution" "how TCP congestion control works" "the life cycle of stars"
+{"arm":"","builder_context":"full","builder_prompt_tokens":1203,"course_chars":6330,"h1":true,"h2":6,"judge":"pass","numbers":22,"result_lines":1,"rounds":1,"seconds":133.9,"topic":"the history of the Erie Canal","wiki_calls":[1]}
+{"arm":"","builder_context":"full","builder_prompt_tokens":1243,"course_chars":5191,"h1":true,"h2":4,"judge":"pass","numbers":12,"result_lines":1,"rounds":1,"seconds":114.6,"topic":"how vaccines train the immune system","wiki_calls":[1]}
+{"arm":"","builder_context":"full","builder_prompt_tokens":1421,"course_chars":6345,"h1":true,"h2":5,"judge":"pass","numbers":45,"result_lines":1,"rounds":1,"seconds":166.5,"topic":"the basics of photosynthesis","wiki_calls":[1]}
+{"arm":"","builder_context":"full","builder_prompt_tokens":1691,"course_chars":7414,"h1":true,"h2":4,"judge":"pass","numbers":29,"result_lines":1,"rounds":1,"seconds":157.0,"topic":"the French Revolution","wiki_calls":[1]}
+{"arm":"","builder_context":"full","builder_prompt_tokens":1311,"course_chars":6363,"h1":true,"h2":5,"judge":"pass","numbers":10,"result_lines":1,"rounds":1,"seconds":147.0,"topic":"how TCP congestion control works","wiki_calls":[1]}
+{"arm":"","builder_context":"full","builder_prompt_tokens":1061,"course_chars":5763,"h1":true,"h2":5,"judge":"pass","numbers":10,"result_lines":1,"rounds":1,"seconds":112.1,"topic":"the life cycle of stars","wiki_calls":[1]}
+6 of 6 topics: course with H1 and H2, researcher searched Wikipedia every round
