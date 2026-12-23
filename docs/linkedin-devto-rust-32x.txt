@@ -1,0 +1,15 @@
+Rust Saves You Memory. Speed Is Driven by the Underlying Model
+
+A four-agent ADK app rewritten in Rust on the A2A SDK went from 1,953 MB of memory to 63.0 MB on the same laptop, and the courses took just as long. Moving the model to an RTX 3050 made them 7 times faster. Where the memory was, and how to port one agent at a time.
+
+What is in it:
+
+- 🟢 Memory for the five services went from 1,953 MB to 63.0 MB on the laptop, and from 2,029 MB to 59.2 MB on the RTX 3050 desktop.
+- 🟢 The first course after a start spent 1.0 seconds outside the model in Rust and 12.3 in Python.
+- 🟢 The three agents that load LiteLLM held 82% of the Python total.
+- 🟢 Rust and Python agents finished a course together in both directions.
+
+dev.to (Google Developer Experts): https://dev.to/gde/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-1o19
+Medium: PENDING
+Substack: PENDING
+GitHub: https://github.com/xbill9/multi-agent-loop-gemma4-local-rust

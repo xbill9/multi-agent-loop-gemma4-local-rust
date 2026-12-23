@@ -1,0 +1,7 @@
+Rewriting a four-agent ADK app in Rust took its memory from 1,953 MB to 63.0 MB on the same laptop. The work it does takes as long as before: six courses in 826 seconds with Rust and 827 with Python, because nearly all of that time is Gemma 4 generating text on the integrated GPU. Serving the same model from an RTX 3050 made the same Rust app 7 times faster.
+
+So the rewrite buys memory and a fast first request, and the model and its GPU set the speed after that. On a laptop that matters, because the model, the GPU, the browser and the agents all share the same RAM. Here the Python agents take almost 2 GB of it, next to a 2.6 GB model file.
+
+You can also get most of the saving without rewriting everything. The agents talk A2A, so a Rust agent can replace a Python one while the ADK orchestrator stays as it is. This article covers where the memory was, what the Rust version looks like, and what happened when the two were mixed.
+
+Dev.to is here: https://dev.to/gde/rust-saves-you-memory-speed-is-driven-by-the-underlying-model-1o19
