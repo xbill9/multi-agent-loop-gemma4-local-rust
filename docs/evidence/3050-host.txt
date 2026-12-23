@@ -1,0 +1,9 @@
+# captured 2026-12-23 on host gpu
+Core i7-5820K, 46 GiB, NVIDIA GeForce RTX 3050 OEM 8 GB (8192 MiB), driver 615.78.08, kernel 7.4.0-rc7-xbill-hsw-nova+
+llama-server commit 7182ef7, CUDA, flash attention on, context 32768, QAT drafter at 2 tokens, per-layer embeddings on the card
+model sha256 419db9a6bf3bc15d770c85ccf9216827aa88c64fe8f3d72fbe5674f48efe2dc8
+drafter sha256 060f5a0158f8120d25137866b90e04e21cd0d2d23de1db7a9cc3b7f00e60bd11
+rustc 1.99.1, repo e48dc92, Cargo.lock a2a-lf 0.4.4 a2a-server-lf 0.6.1 a2a-client-lf 0.3.1
+Python 3.14.11, google-adk 2.17.1, litellm 1.114.1, a2a-sdk 1.4.1, google-genai 3.9.0, Python edition 032f81f
+A2A protocolVersion on the judge's agent card, both editions, both machines: 1.0
+GPU memory used while serving: 3058 MiB

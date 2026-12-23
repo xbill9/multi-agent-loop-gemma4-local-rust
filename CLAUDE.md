@@ -20,7 +20,7 @@ Rust sibling of `~/multi-agent-loop-gemma4-local` (the ADK 2.0 + A2A course buil
 
 ## Hardware
 
-`serve.sh e2b [3050|1650ti|irisxe]`: `3050` (CUDA, 8 GB RTX 3050 OEM, paths from the gemma4-dev 3050 OEM `tpu.env`; not run with this repo yet) is picked by GPU name; `1650ti` (CUDA, QAT drafter, paths from the gemma4-dev 1650 Ti `tpu.env`) is used for any other card when `nvidia-smi` exists, else `irisxe` (Vulkan build of llama.cpp `7182ef7`, `-fa 0`, E2B only). Host `pika` (i5-1340P, Iris Xe, 8 GiB) has no NVIDIA GPU.
+`serve.sh e2b [3050|1650ti|irisxe]`: `3050` (CUDA, 8 GB RTX 3050 OEM, paths from the gemma4-dev 3050 OEM `tpu.env`; host `gpu`) is picked by GPU name; `1650ti` (CUDA, QAT drafter, paths from the gemma4-dev 1650 Ti `tpu.env`) is used for any other card when `nvidia-smi` exists, else `irisxe` (Vulkan build of llama.cpp `7182ef7`, `-fa 0`, E2B only). Host `pika` (i5-1340P, Iris Xe, 8 GiB) has no NVIDIA GPU.
 
 ## Rust
 

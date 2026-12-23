@@ -23,6 +23,17 @@ Measured on host `pika`: Core i5-1340P, Iris Xe, 8 GiB, llama.cpp `7182ef7` Vulk
 
 **On this iGPU, E2B generates 17 tokens per second** (llama-server's own timing), so the run time is the model's.
 
+**On faster hardware the same agents finish in seconds, and their memory stays put.** Later runs of the same six topics, compared with the Python edition on the same machine (2026-12-22 and 2026-12-23, google-adk 2.17.1, a2a-sdk 1.4.1, A2A protocol 1.0 in both editions; every course passed the judge):
+
+| Host | Edition | Six courses | Five services after six courses |
+| :--- | :--- | ---: | ---: |
+| `yoga9i`, i7-1360P, Iris Xe | Rust | 825.7 s | 63.0 MB |
+| `yoga9i`, i7-1360P, Iris Xe | Python | 826.5 s | 1,953 MB |
+| `gpu`, RTX 3050 OEM, two passes | Rust | 109.6 s, 128.0 s | 60.9 MB |
+| `gpu`, RTX 3050 OEM, two passes | Python | 150.5 s, 128.2 s | 2,030 MB |
+
+Python's first course after a start spent 15.3 s outside the model on the RTX 3050; after that both editions spent about 0.6 s per course outside it. Rows: `results/smoke-irisxe-yoga9i-current.jsonl`, `results/smoke-irisxe-yoga9i-python.jsonl`, `results/smoke-3050*.jsonl`; arithmetic: `docs/evidence/compare-3050.txt`.
+
 ---
 
 #### Architecture
@@ -44,12 +55,13 @@ Each agent serves A2A v1.0 over JSON-RPC (`/jsonrpc`) and HTTP+JSON (`/rest`), w
 
 You need llama.cpp and the Gemma 4 E2B exact Q4_0 GGUF ([xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf), `gemma-4-E2B-it-q4_0-exact.gguf`, SHA-256 `419db9a6bf3bc15d770c85ccf9216827aa88c64fe8f3d72fbe5674f48efe2dc8`), and a Rust toolchain with edition 2024.
 
-`serve.sh e2b [3050|1650ti|irisxe]` picks the hardware: `3050` (CUDA on an 8 GB RTX 3050 OEM with the QAT drafter, not run with this repo) when `nvidia-smi` names a 3050, `1650ti` (CUDA on a 4 GB GTX 1650 Ti with the QAT drafter, as in the Python edition, not run with this repo) for any other NVIDIA card, else `irisxe` (Vulkan on an Intel iGPU, flash attention off). Override `LLAMA_SERVER_BIN` and `MODEL_PATH` if your files live elsewhere.
+`serve.sh e2b [3050|1650ti|irisxe]` picks the hardware: `3050` (CUDA on an 8 GB RTX 3050 OEM with the QAT drafter) when `nvidia-smi` names a 3050, `1650ti` (CUDA on a 4 GB GTX 1650 Ti with the QAT drafter, as in the Python edition, not run with this repo) for any other NVIDIA card, else `irisxe` (Vulkan on an Intel iGPU, flash attention off). Override `LLAMA_SERVER_BIN` and `MODEL_PATH` if your files live elsewhere.
 
 ```bash
 make serve      # Gemma 4 E2B on :8080
 make run        # build, then researcher :8001, judge :8002, builder :8003, orchestrator :8004, web :8000
 make smoke      # in a second terminal: six course requests through the web app, scored by code
+make stop       # stop llama-server and the five services
 make check      # fmt, clippy -D warnings, unit tests
 ```
 

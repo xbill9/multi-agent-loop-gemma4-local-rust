@@ -22,12 +22,13 @@ build:
 
 serve:
 	mkdir -p logs
+	-@pkill -x llama-server; for i in $$(seq 100); do pgrep -x llama-server >/dev/null || break; sleep 0.1; done
 	$$(command -v setsid) nohup ./serve.sh $(M) > logs/server-$(M).log 2>&1 < /dev/null &
 	@for i in $$(seq 120); do curl -sf localhost:8080/health >/dev/null && echo "gemma-4-$(M) up on :8080" && exit 0; sleep 1; done; echo "server not up, see logs/server-$(M).log"; exit 1
 
 stop:
-	-fuser -k 8000/tcp 8001/tcp 8002/tcp 8003/tcp 8004/tcp
-	-pkill -x llama-server
+	./stop_services.sh
+	-@pkill -x llama-server; for i in $$(seq 100); do pgrep -x llama-server >/dev/null || break; sleep 0.1; done
 
 run: build
 	GEMMA_MODEL=gemma-4-$(M) ./run_local.sh
@@ -38,7 +39,7 @@ smoke:
 lint:
 	cargo fmt --check
 	cargo clippy --release --all-targets -- -D warnings
-	bash -n serve.sh run_local.sh
+	for f in serve.sh run_local.sh stop_services.sh; do bash -n $$f || exit 1; done
 
 test:
 	cargo test --release

@@ -4,7 +4,7 @@
 cd "$(dirname "$0")"
 LOGS=$PWD/logs; mkdir -p "$LOGS"
 BIN=$PWD/target/release
-fuser -k 8000/tcp 8001/tcp 8002/tcp 8003/tcp 8004/tcp 2>/dev/null
+./stop_services.sh || exit 1
 
 export GEMMA_MODEL=${GEMMA_MODEL:-gemma-4-e2b}
 export GEMMA_API=${GEMMA_API:-http://127.0.0.1:8080/v1}

@@ -1,14 +1,14 @@
 ---
 title: "Rust Saves You Memory. Speed Is Driven by the Underlying Model"
 published: false
-description: "A four-agent ADK app rewritten in Rust on the A2A SDK went from 1,953 MB of memory to 60.4 MB on the same laptop. Six courses took 831 seconds in Rust and 827 in Python, because Gemma 4 is 98% to 99% of the time. Where the memory was, and how to port one agent at a time."
+description: "A four-agent ADK app rewritten in Rust on the A2A SDK went from 1,953 MB of memory to 63.0 MB on the same laptop, and the courses took just as long. Moving the model to an RTX 3050 made them 7 times faster. Where the memory was, and how to port one agent at a time."
 tags: rust, adk, gemma, a2a
 cover_image: https://raw.githubusercontent.com/xbill9/multi-agent-loop-gemma4-local-rust/main/docs/devto-cover.319780be.jpg
 ---
 
-Rewriting a four-agent ADK app in Rust took its memory from 1,953 MB to 60.4 MB on the same laptop. The work it does takes as long as before: six courses in 831 seconds with Rust and 827 with Python, because nearly all of that time is Gemma 4 generating text on the integrated GPU.
+Rewriting a four-agent ADK app in Rust took its memory from 1,953 MB to 63.0 MB on the same laptop. The work it does takes as long as before: six courses in 826 seconds with Rust and 827 with Python, because nearly all of that time is Gemma 4 generating text on the integrated GPU. Serving the same model from an RTX 3050 made the same Rust app 7 times faster.
 
-So the rewrite buys memory. On a laptop that matters, because the model, the GPU, the browser and the agents all share the same RAM. Here the Python agents take almost 2 GB of it, next to a 2.6 GB model file.
+So the rewrite buys memory, and the model and its GPU set the speed. On a laptop that matters, because the model, the GPU, the browser and the agents all share the same RAM. Here the Python agents take almost 2 GB of it, next to a 2.6 GB model file.
 
 You can also get most of the saving without rewriting everything. The agents talk A2A, so a Rust agent can replace a Python one while the ADK orchestrator stays as it is. This article covers where the memory was, what the Rust version looks like, and what happened when the two were mixed.
 
@@ -28,14 +28,34 @@ Both editions use the same prompts, the same web page and the same model server.
 
 | | Python, ADK | Rust |
 | :--- | ---: | ---: |
-| Memory, five services | 1,953 MB | 🥇 **60.4 MB** |
-| One agent, start to ready | 1,534 ms | 🥇 **10 ms** |
-| Six courses, total | 826.5 s | 831.1 s |
+| Memory, five services | 1,953 MB | 🥇 **63.0 MB** |
+| One agent, start to ready | 1,551 ms | 🥇 **6 ms** |
+| Six courses, total | 826.5 s | 825.7 s |
 | Share of that spent in the model | 98.1% | 99.0% |
 | Time outside the model, per course | 2.7 s | 1.4 s |
 | Courses finished | 6 of 6 | 6 of 6 |
 
-Rust halves the time spent outside the model, and that saves 1.3 seconds on a course that takes over two minutes. Single topics went either way: photosynthesis was 46.8 seconds faster in Python, and TCP congestion control was 30.5 seconds faster in Rust. The model writes a different amount each time, and that decides the wait.
+Rust halves the time spent outside the model, and that saves 1.3 seconds on a course that takes over two minutes. Single topics went either way: the life cycle of stars was 28.9 seconds faster in Python, and TCP congestion control was 23.7 seconds faster in Rust. The model writes a different amount each time, and that decides the wait.
+
+---
+
+#### The Same App on a Faster GPU
+
+The faster the model answers, the more any delay in the agent code shows. Both editions also ran on a desktop with an 8 GB RTX 3050, through the six topics twice:
+
+| RTX 3050 | Python, ADK | Rust |
+| :--- | ---: | ---: |
+| Memory, five services | 2,030 MB | 🥇 **60.9 MB** |
+| Six courses, set 1 | 150.5 s | 109.6 s |
+| Six courses, set 2 | 128.2 s | 128.0 s |
+| Share spent in the model, set 2 | 97.3% | 97.4% |
+| Time outside the model, per course, set 2 | 0.57 s | 0.56 s |
+
+The Rust app averaged 19.8 seconds per course here and 137.6 on the laptop. The agent code is the same on both, so the change comes from the model server and its GPU.
+
+The 41-second gap in set 1 has two causes. Python's first course after a start spent 15.3 seconds outside the model, and its next five averaged 0.81. The rest is the model: it wrote 18,935 tokens for Python and 15,509 for Rust, and one Python course needed an extra research round. In set 2 it was a Rust course that needed the extra round, and the totals came out level.
+
+Rust saves the memory on both machines and skips the slow first request. After that, the two editions wait for the same model.
 
 ---
 
@@ -52,7 +72,7 @@ The researcher, judge and content builder hold 1,608 MB between them, 82% of the
 
 Each agent is its own process, so the app loads all of that three times. The fourth agent, the orchestrator, calls no model and holds 218 MB.
 
-The Rust agents reach the same model server with a plain HTTP client. Each one holds between 10.9 and 13.2 MB.
+The Rust agents reach the same model server with a plain HTTP client. Each of the five Rust services holds between 11.1 and 14.7 MB.
 
 ---
 
@@ -107,7 +127,7 @@ The judge passed the second round.
 
 #### Port One Agent at a Time
 
-Every agent publishes an A2A card, and the caller needs only its address. That makes the language of each agent a separate decision. Both mixes finished the Erie Canal course, and the Python orchestrator also took the Rust agents through a forced second round:
+Every agent publishes an A2A card, and the caller needs only its address. That makes the language of each agent a separate decision. Every agent in both editions serves A2A protocol 1.0, which is what `a2a-sdk` 1.x gives an ADK agent. Both mixes finished the Erie Canal course, and the Python orchestrator also took the Rust agents through a forced second round:
 
 | Orchestrator and web app | Researcher, judge, builder | Course | Memory |
 | :--- | :--- | ---: | ---: |
@@ -159,7 +179,7 @@ Both rules hold for an A2A agent in any language that works with ADK.
 
 #### Run It
 
-You need a Vulkan build of [llama.cpp](https://github.com/ggml-org/llama.cpp), a Rust toolchain with edition 2024, and [the Gemma 4 E2B model file](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf).
+You need [llama.cpp](https://github.com/ggml-org/llama.cpp) built for your GPU (Vulkan for the Iris Xe, CUDA for the RTX 3050), a Rust toolchain with edition 2024, and [the Gemma 4 E2B model file](https://huggingface.co/xbill9/gemma-4-E2B-it-qat-q4_0-exact-gguf).
 
 ```bash
 make serve      # Gemma 4 E2B on :8080
@@ -183,15 +203,16 @@ Then open http://localhost:8000 and type a topic:
 
 #### Summary
 
-The goal of this article was to rewrite the ADK research and judge loop in Rust and compare the two on one laptop. The key to the solution was A2A, which let each agent be replaced behind the same card. The results were:
+The goal of this article was to rewrite the ADK research and judge loop in Rust and compare the two on a laptop and on a desktop GPU. The key to the solution was A2A, which let each agent be replaced behind the same card. The results were:
 
-- 🟢 Memory for the five services went from 1,953 MB to 60.4 MB.
+- 🟢 Memory for the five services went from 1,953 MB to 63.0 MB on the laptop, and from 2,030 MB to 60.9 MB on the RTX 3050 desktop.
 - 🟢 The three agents that load LiteLLM held 82% of the Python total.
 - 🟢 Rust and Python agents finished a course together in both directions.
-- ⚠️ Six courses took 831.1 seconds in Rust and 826.5 in Python. Course time follows the model and the GPU.
+- 🟢 The RTX 3050 made the Rust app 7 times faster with the same agent code.
+- ⚠️ Six courses on the laptop took 825.7 seconds in Rust and 826.5 in Python. Course time follows the model and the GPU.
 - ⚠️ A Rust agent working with ADK has to remember each `contextId`, and a client has to skip parts marked `adk_thought`.
 
-Scope: one laptop with a Core i7-1360P, Iris Xe and 15 GiB of memory, llama.cpp `7182ef7` with Vulkan, Gemma 4 E2B exact Q4_0 at its default sampling settings, google-adk 2.17.1, LiteLLM 1.114.1, a2a-sdk 1.4.1 and `rustc` 1.100.1, on 2026-12-22. Each edition ran six topics once for the timings, and each row of the mixing table is one Erie Canal course. Memory is resident memory summed over the services, read after six courses for Python (1,942 MB after one) and after one course for Rust and for the mix. It counts shared library pages once per process; the model server is left out because both editions share it. Startup is the median of five starts of the judge. The six Rust timings and the startup times were taken before the agents gained their context memory, which the all-Rust app does not draw on. The scores check that a course has a title and sections, and leave its facts unchecked. The app runs on the laptop only; there is no hosted deployment.
+Scope: a laptop with a Core i7-1360P, Iris Xe and 15 GiB of memory, and a desktop with a Core i7-5820K and an RTX 3050 OEM. Both used llama.cpp `7182ef7`, the same Gemma 4 E2B exact Q4_0 file at its default sampling settings, google-adk 2.17.1, LiteLLM 1.114.1 and a2a-sdk 1.4.1, on 2026-12-22 and 2026-12-23. The desktop served the model through CUDA with flash attention, a larger context and a small drafter model, so the 7 times compares two whole setups; some supporting Python packages and the `rustc` release (1.100.1 and 1.99.1) also differ between the machines. Each edition ran six topics once on the laptop and twice on the desktop. The second desktop set used the same Python processes and freshly started Rust ones. Each row of the mixing table is one Erie Canal course. Memory is resident memory summed over the services, read after six courses, except in the mixing table, where the two rows with Rust agents were read after one course. It counts shared library pages once per process; the model server is left out because both editions share it. Startup is the median of five starts of the judge. The scores check that a course has a title and sections, and leave its facts unchecked. The app runs on local machines only; there is no hosted deployment.
 
 The strategy for moving an ADK agent loop to Rust was validated with an incremental step by step approach.
 

@@ -1,0 +1,16 @@
+# captured 2026-12-23 on host gpu by logs/pass2.py; model = llama-server prompt + generation seconds per course
+# Python: second six courses of the same processes. Rust: services freshly started. google-adk 2.17.1, litellm 1.114.1, a2a-sdk 1.4.1
+python the history of the Erie Canal 18.3 rounds 1 pass model 17.8 outside 0.5 tokens 2590 wiki 1
+python how vaccines train the immune system 22.5 rounds 1 pass model 21.9 outside 0.6 tokens 3209 wiki 1
+python the basics of photosynthesis 19.8 rounds 1 pass model 19.3 outside 0.5 tokens 2915 wiki 1
+python the French Revolution 20.6 rounds 1 pass model 20.1 outside 0.5 tokens 2834 wiki 1
+python how TCP congestion control works 21.6 rounds 1 pass model 20.9 outside 0.7 tokens 3044 wiki 1
+python the life cycle of stars 25.4 rounds 1 pass model 24.8 outside 0.6 tokens 3495 wiki 1
+python TOTAL 128.2 model 124.8 share 97.3 outside/course 0.57 tokens 18087 tok/s overall 141.1
+rust the history of the Erie Canal 16.7 rounds 1 pass model 16.1 outside 0.6 tokens 2342 wiki [1]
+rust how vaccines train the immune system 17.3 rounds 1 pass model 16.9 outside 0.4 tokens 2530 wiki [1]
+rust the basics of photosynthesis 16.5 rounds 1 pass model 16.1 outside 0.4 tokens 2416 wiki [1]
+rust the French Revolution 34.0 rounds 2 pass model 33.0 outside 1.0 tokens 4728 wiki [1, 1]
+rust how TCP congestion control works 21.3 rounds 1 pass model 20.8 outside 0.5 tokens 3036 wiki [1]
+rust the life cycle of stars 22.2 rounds 1 pass model 21.8 outside 0.4 tokens 3169 wiki [1]
+rust TOTAL 128.0 model 124.6 share 97.4 outside/course 0.56 tokens 18221 tok/s overall 142.4

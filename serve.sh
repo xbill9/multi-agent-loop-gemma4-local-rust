@@ -4,7 +4,7 @@
 # Hardware defaults to 3050 or 1650ti by the name nvidia-smi reports (1650ti for any other
 # NVIDIA card), else irisxe when nvidia-smi is absent.
 #   3050:   CUDA on an 8 GB RTX 3050 OEM with the QAT drafter; settings from the gemma4-dev
-#           3050 OEM rigs' tpu.env, per-layer embeddings on the card. Not run with this repo yet.
+#           3050 OEM rigs' tpu.env, per-layer embeddings on the card.
 #   1650ti: CUDA on a 4 GB GTX 1650 Ti with the QAT drafter; paths and draft lengths from the
 #           gemma4-dev 1650 Ti rigs' tpu.env (as in multi-agent-loop-gemma4-local).
 #   irisxe: Vulkan on an Intel Iris Xe iGPU (llama.cpp 7182ef7 build-vulkan), flash attention

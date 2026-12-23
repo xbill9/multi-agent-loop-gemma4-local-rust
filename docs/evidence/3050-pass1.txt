@@ -1,0 +1,5 @@
+# captured 2026-12-23 on host gpu; services and llama-server freshly started for each edition; llama-server log and metrics
+# google-adk 2.17.1, litellm 1.114.1, a2a-sdk 1.4.1
+rust: six courses 109.6 s, 24 model calls, model 106.4 s, tokens generated 15509
+python: six courses 150.5 s, 33 model calls, model 131.1 s, tokens generated 18935
+python first course 34.1 s, its four model calls (ms): 313.82 6906.97 3319.17 8212.91

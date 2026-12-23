@@ -1,11 +1,12 @@
-# captured 2026-12-22T20:23:24-05:00 on yoga9i: one judge, process start to first agent card, 5 starts each
-rust judge start to agent card ms 10
+# captured 2026-12-23T11:48:15-05:00 on yoga9i, repo e48dc92: one judge, process start to first agent card, 5 starts each
+# google-adk 2.17.1, litellm 1.114.1, a2a-sdk 1.4.1
+rust judge start to agent card ms 6
+rust judge start to agent card ms 13
 rust judge start to agent card ms 6
 rust judge start to agent card ms 6
-rust judge start to agent card ms 20
-rust judge start to agent card ms 21
-python judge start to agent card ms 1800
-python judge start to agent card ms 1528
-python judge start to agent card ms 1538
+rust judge start to agent card ms 5
+python judge start to agent card ms 1619
 python judge start to agent card ms 1534
-python judge start to agent card ms 1527
+python judge start to agent card ms 1551
+python judge start to agent card ms 1530
+python judge start to agent card ms 1615

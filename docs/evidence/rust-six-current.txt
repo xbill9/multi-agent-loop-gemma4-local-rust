@@ -1,0 +1,36 @@
+# captured 2026-12-23T11:48:09-05:00 on yoga9i: all Rust, repo e48dc92, fresh start, six smoke topics
+6 of 6 topics: course with H1 and H2, researcher searched Wikipedia every round
+exit=0
+web 11924 kB
+researcher 13160 kB
+judge 11268 kB
+content_builder 10864 kB
+orchestrator 14324 kB
+llamacpp:prompt_tokens_total 20685
+llamacpp:prompt_seconds_total 62.046
+llamacpp:tokens_predicted_total 15910
+llamacpp:tokens_predicted_seconds_total 755.233
+total time =    1829.43
+total time =   43931.35
+total time =   26440.23
+total time =   61492.65
+total time =    1710.18
+total time =   50079.73
+total time =   23625.86
+total time =   56932.52
+total time =    1608.49
+total time =   44804.67
+total time =    8017.63
+total time =   56836.44
+total time =    1742.42
+total time =   59287.45
+total time =    8523.69
+total time =   72820.64
+total time =    1554.16
+total time =   58200.44
+total time =   23559.57
+total time =   69239.07
+total time =    1670.86
+total time =   47212.00
+total time =   22175.73
+total time =   74186.12
