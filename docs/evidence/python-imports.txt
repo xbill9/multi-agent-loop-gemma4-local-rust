@@ -1,0 +1,10 @@
+# captured 2026-12-22T20:33:59-05:00 on yoga9i: resident memory of a fresh python3 after each import, MB
+10.8 MB 0.0 s   pass
+54.8 MB 0.23 s   import fastapi,uvicorn
+91.0 MB 0.35 s   import a2a.server.request_handlers
+85.6 MB 0.36 s   import google.genai
+12.1 MB 0.0 s   import google.adk
+100.2 MB 0.46 s   from google.adk.agents import LlmAgent
+289.7 MB 1.5 s   import litellm
+138.6 MB 0.79 s   from google.adk.models.lite_llm import LiteLlm
+366.1 MB 2.09 s   from google.adk.agents import LlmAgent; from google.adk.models.lite_llm import LiteLlm; import litellm

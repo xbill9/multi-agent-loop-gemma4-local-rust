@@ -1,0 +1,14 @@
+# arithmetic by script: six topics per edition on yoga9i, 2026-12-22
+the history of the Erie Canal | 133.9 | 142.0
+how vaccines train the immune system | 114.6 | 126.4
+the basics of photosynthesis | 166.5 | 119.7
+the French Revolution | 157.0 | 143.1
+how TCP congestion control works | 147.0 | 177.5
+the life cycle of stars | 112.1 | 117.8
+RSS MB rust [9.5, 11.6, 8.7, 8.8, 12.2] 50.8 python [127, 544, 533, 531, 218] 1953 ratio 38.4
+python three LLM agents MB 1608 share % 82
+rust total s 831.1 median s 140.4 model calls 24 model s 822.6 share % 99.0 outside s per course 1.4
+python total s 826.5 median s 134.2 model calls 25 model s 810.5 share % 98.1 outside s per course 2.7
+mix MB [152.0, 13.3, 11.2, 11.0, 216.6] 404 cut % 79
+rust MB 60.4
+python/rust memory ratio 32.3

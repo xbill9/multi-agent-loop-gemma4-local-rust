@@ -1,0 +1,6 @@
+# captured 2026-12-22T20:55:12-05:00: Rust orchestrator, Python ADK researcher, judge and content builder
+{"arm":"rust-orchestrator-python-agents","builder_context":"full","builder_prompt_tokens":null,"course_chars":6843,"h1":true,"h2":6,"judge":"pass","numbers":14,"result_lines":1,"rounds":1,"seconds":136.9,"topic":"the history of the Erie Canal","wiki_calls":[0]}
+0 of 1 topics: course with H1 and H2, researcher searched Wikipedia every round
+2026-12-23T01:55:11.799588Z  INFO orchestrator: orchestrator config builder_context="full" fail_first=false
+2026-12-23T01:55:11.799817Z  INFO multi_agent_loop::a2a_util: course_creation_pipeline on 127.0.0.1:8014, card http://localhost:8014/.well-known/agent-card.json
+2026-12-23T01:56:23.546838Z  INFO orchestrator: round done round=1 verdict=Some(Verdict { status: "pass", feedback: "The research findings provide a solid foundation for a high-quality, short course on the history of the Erie Canal. The structure is logical, c

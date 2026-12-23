@@ -1,0 +1,10 @@
+# captured 2026-12-22T20:48:09-05:00 on yoga9i: Python edition, fresh start, after six smoke topics
+Python 3.14.7
+a2a-sdk                                        1.4.1
+google-adk                                     2.17.1
+litellm                                        1.114.1
+8000 VmHWM: 123712 kB  VmRSS: 123712 kB  
+8001 VmHWM: 531308 kB  VmRSS: 531308 kB  
+8002 VmHWM: 520504 kB  VmRSS: 520504 kB  
+8003 VmHWM: 518900 kB  VmRSS: 518900 kB  
+8004 VmHWM: 212744 kB  VmRSS: 212744 kB  

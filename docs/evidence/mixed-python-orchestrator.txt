@@ -1,0 +1,22 @@
+# captured 2026-12-22T21:02:16-05:00: Python ADK orchestrator and web app, Rust researcher, judge and content builder
+## normal run
+{"arm": "", "topic": "the history of the Erie Canal", "seconds": 128.1, "rounds": 1, "wiki_calls": 0, "judge": "pass", "course_chars": 4790, "h1": true, "h2": 5, "builder_prompt_tokens": [], "numbers": 8}
+0 of 1 topics: course with H1 and H2, researcher searched Wikipedia
+memory after the course:
+8000 python3 VmRSS: 148416 kB
+8001 researcher VmRSS: 12972 kB
+8002 judge VmRSS: 10936 kB
+8003 content_builder VmRSS: 10744 kB
+8004 python3 VmRSS: 211572 kB
+2026-12-23T02:02:00.796512Z  INFO multi_agent_loop::a2a_util: researcher on 127.0.0.1:8001, card http://localhost:8001/.well-known/agent-card.json
+2026-12-23T02:02:20.052533Z  INFO researcher: search_wikipedia query="history of Erie Canal"
+2026-12-23T02:03:10.706019Z  INFO researcher: research done searches=1
+## forced second round (JUDGE_FAIL_FIRST=1)
+{"arm": "", "topic": "the history of the Erie Canal", "seconds": 191.5, "rounds": 2, "wiki_calls": 0, "judge": "pass", "course_chars": 5149, "h1": true, "h2": 5, "builder_prompt_tokens": [], "numbers": 21}
+0 of 1 topics: course with H1 and H2, researcher searched Wikipedia
+[EscalationChecker] Feedback received: {'status': 'fail', 'feedback': 'Too general. Add specific dates, the key people involved, and figures with numbers.'}
+[EscalationChecker] Feedback received: {'feedback': "The revised content is significantly better. It addresses the specific critique by adding concrete dates (1817, 1825, 1913), key people (DeWitt Clinton), and technical details (20 locks, hydraulic cement). This meets the standard for a high-qualit
+2026-12-23T02:04:29.974324Z  INFO researcher: search_wikipedia query="history of the Erie Canal"
+2026-12-23T02:05:15.264223Z  INFO researcher: research done searches=1
+2026-12-23T02:05:20.061915Z  INFO researcher: search_wikipedia query="history of the Erie Canal specific dates and figures"
+2026-12-23T02:06:21.597389Z  INFO researcher: research done searches=1

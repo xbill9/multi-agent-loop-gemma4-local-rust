@@ -12,6 +12,7 @@ Rust sibling of `~/multi-agent-loop-gemma4-local` (the ADK 2.0 + A2A course buil
 - `src/bin/`: `researcher` 8001, `judge` 8002, `content_builder` 8003, `orchestrator` 8004, `web` 8000, `smoke`. llama-server 8080.
 - A2A crates: `a2a-lf` as `a2a`, `a2a-server-lf` as `a2a_server`, `a2a-client-lf` as `a2a_client` (github.com/a2aproject/a2a-rs). Agents serve JSON-RPC at `/jsonrpc`, HTTP+JSON at `/rest`, card at `/.well-known/agent-card.json`; `Remote::connect` takes the base URL.
 - Every reply is text plus an optional data part. Counts the smoke test scores (searches, verdicts, builder prompt tokens) travel in data parts, never parsed from prose or logs. Data parts round-trip as protobuf `Struct`: integers arrive as floats, read them with `as_f64`.
+- Mixing with the ADK edition works both ways. `a2a_util` keeps the earlier turns of each `contextId` (`Memory`), because ADK's `RemoteA2aAgent` sends only what is new since the agent's last reply; `message_reply` skips text parts tagged `adk_thought`. ADK agents' base URL is `http://localhost:<port>/a2a/agent`.
 - The researcher's first model call per request uses `tool_choice: "required"`; this replaces the ADK edition's `search_first` callback. After 3 searches it gets `"none"`.
 - The judge's output is constrained by a `json_schema` response format (`pipeline::verdict_schema`).
 - Orchestrator switches: `BUILDER_CONTEXT=full|final|final_feedback`, `JUDGE_FAIL_FIRST=1`, `MAX_ROUNDS`.

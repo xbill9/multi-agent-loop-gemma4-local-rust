@@ -1,0 +1,9 @@
+# captured 2026-12-22T21:07:42-05:00: all Rust, with context memory in the agents
+{"arm":"","builder_context":"full","builder_prompt_tokens":1596,"course_chars":6121,"h1":true,"h2":5,"judge":"pass","numbers":26,"result_lines":1,"rounds":1,"seconds":141.4,"topic":"the history of the Erie Canal","wiki_calls":[1]}
+1 of 1 topics: course with H1 and H2, researcher searched Wikipedia every round
+memory after the course:
+8000 web VmRSS: 11728 kB
+8001 researcher VmRSS: 12884 kB
+8002 judge VmRSS: 10840 kB
+8003 content_builder VmRSS: 10616 kB
+8004 orchestrator VmRSS: 12916 kB

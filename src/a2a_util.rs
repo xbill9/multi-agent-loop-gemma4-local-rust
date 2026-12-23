@@ -6,7 +6,8 @@
 //! numbers the orchestrator and the smoke test score (tool calls, verdicts,
 //! prompt tokens), so nothing downstream parses prose or scrapes logs.
 
-use std::sync::Arc;
+use std::collections::VecDeque;
+use std::sync::{Arc, Mutex};
 
 use a2a::event::StreamResponse;
 use a2a::*;
@@ -51,7 +52,40 @@ pub struct AgentInfo {
     pub skill_description: &'static str,
 }
 
-struct HandlerExecutor(Handler);
+/// What was said in each A2A context, newest context last. ADK's
+/// `RemoteA2aAgent` sends only what is new since the agent's last reply and
+/// expects the agent to hold the rest under the `contextId` it returned.
+#[derive(Clone, Default)]
+struct Memory(Arc<Mutex<VecDeque<(String, String)>>>);
+
+/// Contexts kept; the oldest is dropped first.
+const MAX_CONTEXTS: usize = 64;
+
+impl Memory {
+    /// The new message, after the earlier turns of its context if there are any.
+    fn recall(&self, context_id: &str, text: &str) -> String {
+        let held = self.0.lock().expect("memory lock");
+        match held.iter().find(|(id, _)| id == context_id) {
+            Some((_, past)) => format!("Earlier in this conversation:\n{past}\n\nNow:\n{text}"),
+            None => text.to_string(),
+        }
+    }
+
+    fn remember(&self, context_id: &str, text: &str, reply: &str) {
+        let mut held = self.0.lock().expect("memory lock");
+        let turn = format!("{text}\n\nYour reply:\n{reply}");
+        let past = match held.iter().position(|(id, _)| id == context_id) {
+            Some(i) => held.remove(i).map(|(_, p)| format!("{p}\n\n{turn}")),
+            None => None,
+        };
+        held.push_back((context_id.to_string(), past.unwrap_or(turn)));
+        if held.len() > MAX_CONTEXTS {
+            held.pop_front();
+        }
+    }
+}
+
+struct HandlerExecutor(Handler, Memory);
 
 fn status(state: TaskState, message: Option<Message>) -> TaskStatus {
     TaskStatus {
@@ -96,9 +130,13 @@ impl AgentExecutor for HandlerExecutor {
     ) -> BoxStream<'static, Result<StreamResponse, A2AError>> {
         let (tx, rx) = mpsc::unbounded();
         let text = request_text(ctx.message.as_ref());
-        let fut = (self.0)(text, Progress(tx.clone()));
+        let (memory, context) = (self.1.clone(), ctx.context_id.clone());
+        let fut = (self.0)(memory.recall(&context, &text), Progress(tx.clone()));
         tokio::spawn(async move {
             let result = fut.await;
+            if let Ok(reply) = &result {
+                memory.remember(&context, &text, &reply.text);
+            }
             let _ = tx.unbounded_send(Event::Done(result));
         });
         let (task_id, context_id) = (ctx.task_id.clone(), ctx.context_id.clone());
@@ -222,7 +260,7 @@ pub async fn serve(info: AgentInfo, default_port: u16, handler: Handler) -> anyh
         .trim_end_matches('/')
         .to_string();
     let request_handler = Arc::new(DefaultRequestHandler::new(
-        HandlerExecutor(handler),
+        HandlerExecutor(handler, Memory::default()),
         InMemoryTaskStore::new(),
     ));
     let card = Arc::new(StaticAgentCard::new(agent_card(&info, &base)));
@@ -303,10 +341,20 @@ impl Remote {
     }
 }
 
-/// Text and data parts of a part list.
+/// ADK agents send the model's reasoning as text parts tagged `adk_thought`.
+fn is_thought(p: &Part) -> bool {
+    p.metadata
+        .as_ref()
+        .and_then(|m| m.get("adk_thought"))
+        .and_then(Value::as_bool)
+        .unwrap_or(false)
+}
+
+/// Text and data parts of a part list, without an ADK agent's reasoning.
 pub fn message_reply(parts: &[Part]) -> Reply {
     let text = parts
         .iter()
+        .filter(|p| !is_thought(p))
         .filter_map(|p| p.as_text())
         .collect::<Vec<_>>()
         .join("\n");
@@ -336,4 +384,33 @@ pub fn task_reply(t: &Task) -> anyhow::Result<Reply> {
         text: status_text,
         data: None,
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_context_is_remembered_and_others_are_not_mixed_in() {
+        let m = Memory::default();
+        assert_eq!(m.recall("a", "canals"), "canals");
+        m.remember("a", "canals", "draft one");
+        m.remember("a", "add dates", "draft two");
+        let seen = m.recall("a", "again");
+        assert!(seen.contains("canals") && seen.contains("draft one"));
+        assert!(seen.contains("draft two") && seen.ends_with("Now:\nagain"));
+        assert_eq!(m.recall("b", "stars"), "stars");
+        for i in 0..MAX_CONTEXTS {
+            m.remember(&format!("c{i}"), "x", "y");
+        }
+        assert_eq!(m.recall("a", "canals"), "canals");
+    }
+
+    #[test]
+    fn adk_reasoning_parts_are_skipped() {
+        let mut thought = Part::text("Thinking Process: ...");
+        thought.metadata = Some([("adk_thought".to_string(), Value::Bool(true))].into());
+        let reply = message_reply(&[thought, Part::text(r#"{"status":"pass","feedback":""}"#)]);
+        assert_eq!(reply.text, r#"{"status":"pass","feedback":""}"#);
+    }
 }
