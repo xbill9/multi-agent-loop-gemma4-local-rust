@@ -12,3 +12,4 @@ python total s 826.5 median s 134.2 model calls 25 model s 810.5 share % 98.1 ou
 mix MB [152.0, 13.3, 11.2, 11.0, 216.6] 404 cut % 79
 rust MB 60.4
 python/rust memory ratio 32.3
+python/rust memory, 1953/60.4, rounded: 32x
